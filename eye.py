@@ -192,11 +192,44 @@ def run_external(cmd, **kwargs):
     return subprocess.run(cmd, check=False, env=env, **kwargs)
 
 
-def info_lines():
+LOGO_MARK = "xX_o_O_xX" * 3 + "xX_o_O_x"
+LOGO_HEIGHT = 11
+
+
+def logo_layout(info):
+    # Let Fastfetch place the logo. Replace only the cells reserved for it.
+    locations = []
+    for i, row in enumerate(info):
+        if LOGO_MARK in row:
+            prefix = SGR.sub("", row.split(LOGO_MARK, 1)[0])
+            width = sum(
+                1 + int(unicodedata.east_asian_width(c) in "WF")
+                for c in prefix
+                if not unicodedata.combining(c)
+            )
+            locations.append((i + 1, width + 1))
+    if not locations:
+        return None
+    y, x = locations[0]
+    if locations != [(y + i, x) for i in range(len(locations))]:
+        return None
+    return y, x, len(locations)
+
+
+def info_lines(native=False):
     if shutil.which("fastfetch"):
         try:
             result = run_external(
-                ["fastfetch", "--logo", "none", "--pipe", "false"],
+                [
+                    "fastfetch",
+                    *(
+                        ["--data-raw", "\n".join([LOGO_MARK] * LOGO_HEIGHT)]
+                        if native
+                        else ["--logo", "none"]
+                    ),
+                    "--pipe",
+                    "false",
+                ],
                 stdin=subprocess.DEVNULL,
                 capture_output=True,
                 encoding="utf8",
@@ -204,7 +237,10 @@ def info_lines():
                 timeout=7,
             )
             if result.returncode == 0 and result.stdout.strip():
-                return result.stdout.splitlines()
+                lines = result.stdout.splitlines()
+                if native and not logo_layout(lines):
+                    return info_lines(False)
+                return lines
         except (OSError, subprocess.TimeoutExpired):
             pass
     return [
@@ -310,6 +346,8 @@ def terminal():
 
 
 def live(info, code, panel=False):
+    layout = logo_layout(info)
+    info = [s.replace(LOGO_MARK, " " * len(LOGO_MARK)) for s in info]
     colors = palette(code)
     previous = size = None
     x = y = tx = ty = 0
@@ -333,7 +371,17 @@ def live(info, code, panel=False):
                     right = w + 4
                     out = [ESC + "2J"]
                     enough = cols >= 22 and rows >= 3
-                    if enough and cols > 42:
+                    left = 2
+                    if layout:
+                        top, left, count = layout
+                        h = min(count, rows - top + 1)
+                        w = len(LOGO_MARK)
+                        enough = h >= 3 and left + w <= cols
+                        out.extend(
+                            pos(k + 1, 1) + fit(line, cols - 1)
+                            for k, line in enumerate(info[:rows])
+                        )
+                    elif enough and cols > 42:
                         out.extend(
                             pos(k + 1, right) + fit(s, cols - right - 1)
                             for k, s in enumerate(choose(info, rows))
@@ -355,7 +403,7 @@ def live(info, code, panel=False):
                 if enough and state != previous:
                     send(
                         "".join(
-                            pos(top + i, 2) + row
+                            pos(top + i, left) + row
                             for i, row in enumerate(eye(w, h, *state, colors))
                         )
                     )
@@ -376,7 +424,7 @@ def live(info, code, panel=False):
                 pending = (pending + data)[-8192:]
                 for event in MOUSE.finditer(pending):
                     button, mx, my = map(int, event.groups()[:3])
-                    dx = (mx - 2 - (w - 1) / 2) / (w * 0.48)
+                    dx = (mx - left - (w - 1) / 2) / (w * 0.48)
                     dy = (my - top - (h - 1) / 2) / (h * 0.48)
                     scale = max(1, math.hypot(dx, dy))
                     tx, ty = 0.55 * dx / scale, 0.275 * dy / scale
@@ -486,6 +534,184 @@ def split(code):
     return run_external(args).returncode
 
 
+# A shell function intercepts only interactive, argument-free invocations.
+# Fastfetch remains on PATH, so child processes call the real executable.
+BEGIN = "# >>> Spying Eye fastfetch >>>"
+END = "# <<< Spying Eye fastfetch <<<"
+
+
+def profile():
+    if os.name == "nt":
+        # Ask PowerShell for Documents so redirected/OneDrive folders work.
+        shell = shutil.which("pwsh") or shutil.which("powershell")
+        if not shell:
+            raise RuntimeError("PowerShell was not found. Use --preview instead.")
+        result = run_external(
+            [
+                shell,
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $PROFILE.CurrentUserAllHosts",
+            ],
+            capture_output=True,
+            encoding="utf-8-sig",
+        )
+        path = Path(result.stdout.strip())
+        if result.returncode or not path.is_absolute():
+            raise RuntimeError("Unable to locate your PowerShell profile.")
+        return "powershell", path
+    name = Path(os.environ.get("SHELL") or "/bin/bash").name
+    if name == "fish":
+        return name, ROOT.parent / "fish" / "conf.d" / "spying-eye.fish"
+    if name == "zsh":
+        return name, Path(os.environ.get("ZDOTDIR") or Path.home()) / ".zshrc"
+    if name == "bash":
+        return name, Path.home() / ".bashrc"
+    raise RuntimeError(
+        "Automatic setup supports Bash, Zsh, Fish and PowerShell. Try --preview."
+    )
+
+
+def hook(shell, target):
+    frozen = getattr(sys, "frozen", False)
+    cmd = ([str(target)] if frozen else [sys.executable, str(target)]) + ["--run"]
+    if shell == "powershell":
+        run = "& " + " ".join("'" + arg.replace("'", "''") + "'" for arg in cmd)
+        body = f"""function global:fastfetch {{
+    if ($args.Count -or [Console]::IsOutputRedirected -or [Console]::IsInputRedirected) {{
+        fastfetch.exe @args
+    }} else {{
+        {run}
+    }}
+}}"""
+    elif shell == "fish":
+        run = " ".join(
+            "'" + arg.replace("\\", "\\\\").replace("'", "\\'") + "'" for arg in cmd
+        )
+        body = f"""if status is-interactive
+    function fastfetch
+        if test (count $argv) -eq 0; and isatty stdin; and isatty stdout
+            {run}
+        else
+            command fastfetch $argv
+        end
+    end
+end"""
+    else:
+        import shlex
+
+        run = shlex.join(cmd)
+        body = f"""if [[ $- == *i* ]]; then
+    function fastfetch {{
+        if [[ $# == 0 && -t 0 && -t 1 ]]; then
+            {run}
+        else
+            command fastfetch "$@"
+        fi
+    }}
+fi"""
+    return BEGIN + "\n" + body + "\n" + END + "\n"
+
+
+def replace_file(path, data, mode):
+    import tempfile
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_symlink():
+        raise RuntimeError(f"Refusing to replace a symbolic link: {path}")
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        tmp = Path(f.name)
+    try:
+        tmp.write_bytes(data)
+        tmp.chmod(mode)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def setup(remove=False):
+    import hashlib
+
+    manifest = ROOT / "installation.json"
+    existing = (
+        json.loads(manifest.read_text(encoding="utf8")) if manifest.exists() else None
+    )
+    if remove and not existing:
+        print("No Spying Eye command installed.")
+        return
+    if existing:
+        shell, path = existing["shell"], Path(existing["profile"])
+    else:
+        shell, path = profile()
+    # Follow an existing dotfile link, preserving the link itself.
+    path = path.resolve(strict=False)
+    before = path.read_bytes() if path.exists() else b""
+    mode = path.stat().st_mode & 0o777 if path.exists() else 0o600
+    bom = b"\xef\xbb\xbf" if before.startswith(b"\xef\xbb\xbf") else b""
+    text = before[len(bom) :].decode("utf8")
+    if existing:
+        old = existing["block"]
+        if text.count(old) != 1:
+            raise RuntimeError(
+                f"Spying Eye block was modified in {path}. Check it before retrying."
+            )
+        text = text.replace(old, "", 1)
+    if BEGIN in text or END in text:
+        raise RuntimeError(f"Unexpected Spying Eye markers in {path}.")
+    if remove:
+        if not text and existing["created"]:
+            path.unlink()
+        else:
+            replace_file(path, bom + text.encode("utf8"), mode)
+        manifest.unlink()
+        print(
+            "Original fastfetch restored for new terminals. Saved color and app files retained."
+        )
+        return
+    if not existing and shell == "fish" and before:
+        raise RuntimeError(f"File already in use: {path}")
+    frozen = getattr(sys, "frozen", False)
+    src = Path(sys.executable if frozen else __file__).resolve()
+    content = src.read_bytes()
+    digest = hashlib.sha256(content).hexdigest()[:16]
+    target = (
+        ROOT
+        / "bin"
+        / (
+            "eye-"
+            + digest
+            + (".exe" if frozen and os.name == "nt" else "" if frozen else ".py")
+        )
+    )
+    if not target.exists() or target.read_bytes() != content:
+        replace_file(target, content, 0o700)
+    newline = "\r\n" if shell == "powershell" and "\r\n" in text else "\n"
+    block = hook(shell, target).replace("\n", newline)
+    # Keep a shebang first. Install before any existing bare fastfetch call.
+    index = text.find("\n") + 1 if text.startswith("#!") else 0
+    updated = text[:index] + block + text[index:]
+    if os.name != "nt" and shell != "powershell" and shutil.which(shell):
+        check = run_external([shell, "-n"], input=block, text=True, capture_output=True)
+        if check.returncode:
+            raise RuntimeError(check.stderr)
+    created = existing["created"] if existing else not path.exists()
+    if not created and not existing:
+        backup = ROOT / ("profile-" + hashlib.sha256(before).hexdigest()[:16] + ".bak")
+        if not backup.exists():
+            replace_file(backup, before, 0o600)
+    if (path.read_bytes() if path.exists() else b"") != before:
+        raise RuntimeError("Your shell profile changed during installation. Run again.")
+    record = {"shell": shell, "profile": str(path), "block": block, "created": created}
+    replace_file(path, bom + updated.encode("utf8"), mode)
+    try:
+        replace_file(manifest, json.dumps(record).encode("utf8"), 0o600)
+    except OSError:
+        replace_file(path, before, mode)
+        raise
+    print(f"Installed in {path}. Open a new {shell} terminal and type fastfetch.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -507,7 +733,21 @@ def main():
         action="store_true",
         help="save the colored logo for Fastfetch file-raw",
     )
+    mode.add_argument(
+        "--preview",
+        action="store_true",
+        help="live view without installing a shell function",
+    )
+    mode.add_argument(
+        "--uninstall",
+        action="store_true",
+        help="restore the original fastfetch command",
+    )
+    mode.add_argument("--run", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.uninstall:
+        setup(remove=True)
+        return
     if os.name == "nt":
         import ctypes
 
@@ -518,12 +758,36 @@ def main():
         if k.GetConsoleMode(handle, ctypes.byref(value)):
             k.SetConsoleMode(handle, value.value | 4)
     interactive = sys.stdin.isatty() and sys.stdout.isatty()
+    installing = interactive and not (
+        args.run
+        or args.preview
+        or args.panel
+        or args.shell
+        or args.static
+        or args.export
+    )
+    if installing:
+        record = ROOT / "installation.json"
+        path = (
+            json.loads(record.read_text(encoding="utf8"))["profile"]
+            if record.exists()
+            else profile()[1]
+        )
+        print("Choose a color to install live fastfetch for your account.")
+        print("Shell profile:", path)
+        print("Ctrl+C cancels. Use --preview to try it without changing the profile.")
     code = args.color or saved()
-    if interactive and (not code or args.choose) and not args.panel:
+    if (
+        interactive
+        and (not code or args.choose or (installing and not args.color))
+        and not args.panel
+    ):
         code = picker(code)
     code = code or PRESETS["Ice blue"]
     if not args.panel and saved() != code and (interactive or args.color):
         remember(code)
+    if installing:
+        setup()
     if args.export or args.static or not interactive:
         logo = "\n".join(eye(35, 11, 0, 0, 1, palette(code)))
         if args.export:
@@ -550,7 +814,7 @@ def main():
     for sig in ("SIGTERM", "SIGHUP", "SIGTSTP"):
         if hasattr(signal, sig):
             signal.signal(getattr(signal, sig), stop)
-    info = info_lines()
+    info = info_lines(native=not args.panel)
     while live(info, code, args.panel) == "color":
         code = picker(code)
         remember(code)
@@ -559,5 +823,7 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except (OSError, RuntimeError, ValueError) as e:
+        sys.exit(f"Spying Eye: {e}")
     except (KeyboardInterrupt, EOFError):
         pass

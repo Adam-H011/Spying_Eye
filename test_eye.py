@@ -46,3 +46,41 @@ class Tests(unittest.TestCase):
 
     def test_ansi(self):
         self.assertEqual(eye.SGR.sub("", eye.fit(eye.ESC + "1mabc界", 4)), "abc…")
+
+
+class Installation(unittest.TestCase):
+    def test_install_update_remove(self):
+        for shell in ["bash", "fish", "zsh", "powershell"]:
+            with self.subTest(shell=shell), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / "test user's directory"
+                path = Path(tmp) / "profile"
+                original = b"#!/bin/bash\r\n# local settings\r\nfastfetch\r\n"
+                if shell != "fish":
+                    path.write_bytes(original)
+                with (
+                    patch.object(eye, "ROOT", root),
+                    patch.object(eye, "profile", return_value=(shell, path)),
+                ):
+                    eye.setup()
+                    eye.setup()
+                    self.assertEqual(path.read_text().count(eye.BEGIN), 1)
+                    self.assertIn("--run", path.read_text())
+                    if shell != "fish":
+                        self.assertLess(
+                            path.read_text().index(eye.BEGIN),
+                            path.read_text().index("# local settings"),
+                        )
+                        with path.open("ab") as f:
+                            f.write(b"# added later\n")
+                    eye.setup(remove=True)
+                    if shell == "fish":
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(
+                            path.read_bytes(), original + b"# added later\n"
+                        )
+
+    def test_layout(self):
+        self.assertEqual(
+            eye.logo_layout(["", "  " + eye.LOGO_MARK + " my modules"]), (2, 3, 1)
+        )

@@ -372,7 +372,11 @@ def live(info, code, panel=False):
                     out = [ESC + "2J"]
                     enough = cols >= 22 and rows >= 3
                     left = 2
-                    if layout:
+                    if (
+                        layout
+                        and layout[0] + 2 <= rows
+                        and layout[1] + len(LOGO_MARK) <= cols
+                    ):
                         top, left, count = layout
                         h = min(count, rows - top + 1)
                         w = len(LOGO_MARK)
@@ -486,6 +490,8 @@ def split(code):
         "-f",
         "/dev/null",
         "new-session",
+        "-e",
+        "SPYING_EYE_SESSION=1",
         "-s",
         "eye",
         shell,
@@ -788,6 +794,24 @@ def main():
         remember(code)
     if installing:
         setup()
+    if args.run and os.getenv("TMUX") and os.getenv("SPYING_EYE_SESSION"):
+        # A new interactive shell sources its profile again. Its eye is already visible.
+        return
+    if interactive and (args.run or installing):
+        if (
+            os.name != "nt"
+            and not os.getenv("TMUX")
+            and shutil.which("tmux")
+            and os.get_terminal_size().lines >= 8
+        ):
+            if split(code) == 0:
+                return
+        # Never take over the keyboard when a split is not available.
+        args.static = True
+        if installing:
+            print(
+                "Static mode. For a live shell use Linux with tmux outside an existing session. Use --preview for the interactive view."
+            )
     if args.export or args.static or not interactive:
         logo = "\n".join(eye(35, 11, 0, 0, 1, palette(code)))
         if args.export:
@@ -814,7 +838,7 @@ def main():
     for sig in ("SIGTERM", "SIGHUP", "SIGTSTP"):
         if hasattr(signal, sig):
             signal.signal(getattr(signal, sig), stop)
-    info = info_lines(native=not args.panel)
+    info = info_lines(native=not args.panel or os.get_terminal_size().lines >= 11)
     while live(info, code, args.panel) == "color":
         code = picker(code)
         remember(code)

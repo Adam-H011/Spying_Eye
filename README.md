@@ -1,6 +1,8 @@
 # Spying Eye
 
-**2.0 · The Living Eye · Development preview**
+**2.0.0 · The Living Eye**
+
+**[Linux x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Linux-x64)** · **[Windows x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Windows-x64.exe)** · **[Python](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/spying-eye.pyz)**
 
 Move the mouse to look around. Click to blink. On Linux with tmux, type in the shell below the eye while it follows the pointer in the upper pane.
 
@@ -8,7 +10,7 @@ Move the mouse to look around. Click to blink. On Linux with tmux, type in the s
 
 [All 13 themes](docs/GALLERY.md) · [Large renders](docs/detail.png) · [Measurements and compatibility](docs/VALIDATION.md)
 
-## Try it first
+## Try from source
 
 Download and extract this branch, then open a terminal in the directory containing `eye.py`. Keep the `spying_eye` package alongside it. Python 3.9+ is the target. The runtime uses the standard library.
 
@@ -20,14 +22,14 @@ Press **Q** or **Enter** to leave. **C** opens settings. Preview alone leaves yo
 
 ## Install for your account
 
-Choose **one** of these methods. The branch contains the development source. Downloads from older releases still contain the older engine.
+Choose **one** of these methods. Run the download to choose a theme and color. Add `--preview` to try it first.
 
 | Format | Start in an interactive terminal |
 | --- | --- |
 | Extracted source | `python3 eye.py` |
 | Single Python download | `python3 spying-eye.pyz` |
 | Linux x64 executable | `chmod +x Spying-Eye-Linux-x64` then `./Spying-Eye-Linux-x64` |
-| Windows x64 portable ZIP, experimental | Extract everything together. In PowerShell run `.\Spying-Eye.exe`. Keep this folder in place. |
+| Windows x64 executable, experimental | In PowerShell run `.\Spying-Eye-Windows-x64.exe`. |
 
 1. Check the profile path shown by the installer. Use **↑ / ↓** or **K / J** to browse a collection. Press **Enter** to select an eye.
 2. Open **Color** for eight presets or enter six hex digits such as `43dbff`. Choose **Theme default** to remove a color override.

@@ -4,3 +4,10 @@ build/
 dist/
 *.spec
 .venv/
+# Local study material must never ship.
+references/
+refs/
+spying-eye-references/
+spying-eye-references.zip
+*.egg-info/
+.ruff_cache/

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spying-eye"
+version = "2.0.0.dev0"
+description = "Procedural ASCII eyes and a live Fastfetch panel"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+spying-eye = "eye:entry"
+
+[tool.setuptools]
+py-modules = ["eye"]
+packages = ["spying_eye"]
+
+[tool.ruff]
+target-version = "py39"

@@ -1,79 +1,45 @@
 #!/usr/bin/env python3
-"""Spying Eye • a mouse-following Fastfetch companion."""
+"""Spying Eye 2.0 • terminal eyes for Fastfetch."""
 
 import argparse
-import contextlib
 import json
-import math
 import os
-import platform
-import re
-import select
 import shutil
 import signal
-import subprocess
 import sys
-import time
-import unicodedata
 from pathlib import Path
 
-ESC = "\033["
-RESET = ESC + "0m"
-SGR = re.compile(r"\x1b\[[0-9;:]*m")
-MOUSE = re.compile(rb"\x1b\[<(\d+);(\d+);(\d+)([Mm])")
-PRESETS = {
-    "Ice blue": "43dbff",
-    "Crimson": "ff2647",
-    "Amethyst": "b674ff",
-    "Emerald": "29ed92",
-    "Amber": "ffb21b",
-    "Rose": "ff70bd",
-    "Glacier": "c4d5ec",
-    "Lime": "b5fc39",
-}
-ROOT = (
-    Path(
-        os.environ.get("APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME")
-        or Path.home() / ".config"
-    )
-    / "spying-eye"
+from spying_eye.bundle import portable
+from spying_eye.colors import PRESETS, parse_color
+from spying_eye.config import ROOT, default_color, defaults, read, save
+from spying_eye.engine import live
+from spying_eye.integration import (
+    LOGO_MARK,
+    info_lines,
+    logo_layout,
+    run_external,
+    split,
 )
+from spying_eye.motion import Frame
+from spying_eye.observer import eye, palette
+from spying_eye.registry import THEMES
+from spying_eye.render import render
+from spying_eye.terminal import ESC, SGR, fit, stop
+from spying_eye.ui import selector
+
+__all__ = [
+    "ESC",
+    "LOGO_MARK",
+    "PRESETS",
+    "SGR",
+    "entry",
+    "eye",
+    "fit",
+    "logo_layout",
+    "palette",
+]
+
 SETTINGS = ROOT / "color.json"
-
-
-def rgb(value):
-    return ESC + "38;2;" + ";".join(map(str, value)) + "m"
-
-
-def parse_color(value):
-    value = value.strip().lstrip("#").lower()
-    if value in map(str, range(1, len(PRESETS) + 1)):
-        return list(PRESETS.values())[int(value) - 1]
-    if re.fullmatch("[a-f0-9]{6}", value):
-        return value
-    for name, code in PRESETS.items():
-        if value == name.lower():
-            return code
-    raise ValueError("Enter a preset number or a six-digit RGB color such as #ff3355.")
-
-
-def palette(code):
-    color = bytes.fromhex(code)
-
-    def mix(other, t):
-        return rgb([round(a * (1 - t) + b * t) for a, b in zip(color, other)])
-
-    return [
-        mix((25, 27, 38), 0.82),
-        mix((70, 78, 91), 0.7),
-        mix((168, 176, 187), 0.74),
-        mix((227, 232, 240), 0.82),
-        rgb((249, 253, 255)),
-        mix((8, 9, 23), 0.64),
-        mix((10, 11, 26), 0.29),
-        rgb(color),
-        mix((255, 255, 255), 0.53),
-    ]
 
 
 def saved():
@@ -93,451 +59,6 @@ def remember(code):
         os.replace(f.name, SETTINGS)
     except OSError as exc:
         print("Using this color for this session only.", exc, file=sys.stderr)
-
-
-def picker(current):
-    current = current or next(iter(PRESETS.values()))
-    print(
-        "\n  "
-        + palette(current)[7]
-        + "S P Y I N G   E Y E"
-        + RESET
-        + "   /   Choose your iris\n"
-    )
-    for n, (name, code) in enumerate(PRESETS.items(), 1):
-        print(f"  {n}   {palette(code)[7]}███{RESET}   {name}")
-    while True:
-        try:
-            return parse_color(
-                input(f"\n  Number or #RRGGBB  [Enter = #{current}]  ") or current
-            )
-        except ValueError as e:
-            print(e)
-
-
-def eye(w, h, x, y, opening, colors):
-    for i in range(h):
-        row = []
-        prev = None
-        for j in range(w):
-            u = (2 * j + 1 - w) / (0.95 * w)
-            v = (2 * i + 1 - h) / (0.475 * w)
-            n = (71 * i + 31 * j + 13 * i * j) % 101 / 101
-            arch = max(0, 1 - abs(u) ** 1.74)
-            edge = min(
-                v - arch * (0.09 - 0.60 * opening), arch * (0.09 + 0.38 * opening) - v
-            )
-            r = math.hypot(u - x, v - y) / 0.45
-            col, ch = 0, " .:  ."[int(6 * n)]
-            if arch and opening < 0.12 and abs(v - 0.09 * arch) < 2.1 / w:
-                col, ch = 7, "─"
-            elif arch and edge >= 0:
-                if r > 1:
-                    b = min(1, edge * 6) * (0.75 + 0.25 * n)
-                    col, ch = 2 + round(2 * b), "+*x%#@"[round(5 * b)]
-                elif r > 0.335:
-                    b = min(1, (1 - r) * 1.25 + 0.27 * n)
-                    col, ch = 5 + round(3 * b), ".:+*%#"[round(5 * b)]
-                    if math.hypot(u - x + 0.105, v - y + 0.12) < 1.7 / w:
-                        col, ch = 4, "+"
-                else:
-                    ch = " "
-            elif arch and abs(edge) < 1.8 / w:
-                col, ch = 1, "-"
-            if prev != col and ch != " ":
-                row.append(colors[col])
-                prev = col
-            row.append(ch)
-        yield "".join(row) + RESET
-
-
-def fit(line, width):
-    out = []
-    for s in re.findall(SGR.pattern + "|.", line):
-        if SGR.fullmatch(s):
-            out.append(s)
-        elif s.isprintable():
-            width -= (
-                0
-                if unicodedata.combining(s)
-                else 1 + int(unicodedata.east_asian_width(s) in "WF")
-            )
-            if width < 0:
-                return "".join(out) + RESET + "…"
-            out.append(s)
-    return "".join(out) + RESET
-
-
-def pos(y, x):
-    return f"{ESC}{y};{x}H"
-
-
-def send(s):
-    sys.stdout.write(s)
-    sys.stdout.flush()
-
-
-def stop(*args):
-    raise SystemExit(0)
-
-
-def run_external(cmd, **kwargs):
-    env = os.environ.copy()
-    if getattr(sys, "frozen", False) and sys.platform.startswith("linux"):
-        # Do not pass PyInstaller's private libraries to Fastfetch or tmux.
-        if "LD_LIBRARY_PATH_ORIG" in env:
-            env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
-        else:
-            env.pop("LD_LIBRARY_PATH", None)
-    return subprocess.run(cmd, check=False, env=env, **kwargs)
-
-
-LOGO_MARK = "xX_o_O_xX" * 3 + "xX_o_O_x"
-LOGO_HEIGHT = 11
-
-
-def logo_layout(info):
-    # Let Fastfetch place the logo. Replace only the cells reserved for it.
-    locations = []
-    for i, row in enumerate(info):
-        if LOGO_MARK in row:
-            prefix = SGR.sub("", row.split(LOGO_MARK, 1)[0])
-            width = sum(
-                1 + int(unicodedata.east_asian_width(c) in "WF")
-                for c in prefix
-                if not unicodedata.combining(c)
-            )
-            locations.append((i + 1, width + 1))
-    if not locations:
-        return None
-    y, x = locations[0]
-    if locations != [(y + i, x) for i in range(len(locations))]:
-        return None
-    return y, x, len(locations)
-
-
-def info_lines(native=False):
-    if shutil.which("fastfetch"):
-        try:
-            result = run_external(
-                [
-                    "fastfetch",
-                    *(
-                        ["--data-raw", "\n".join([LOGO_MARK] * LOGO_HEIGHT)]
-                        if native
-                        else ["--logo", "none"]
-                    ),
-                    "--pipe",
-                    "false",
-                ],
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                encoding="utf8",
-                errors="replace",
-                timeout=7,
-            )
-            if result.returncode == 0 and result.stdout.strip():
-                lines = result.stdout.splitlines()
-                if native and not logo_layout(lines):
-                    return info_lines(False)
-                return lines
-        except (OSError, subprocess.TimeoutExpired):
-            pass
-    return [
-        "Spying Eye",
-        "──────────",
-        "OS: " + platform.system() + " " + platform.release(),
-        "CPU: " + platform.machine(),
-        "Install Fastfetch for more system details.",
-    ]
-
-
-@contextlib.contextmanager
-def terminal():
-    if os.name == "nt":
-        import ctypes as c
-        from ctypes import wintypes as w
-
-        k = c.WinDLL("kernel32", use_last_error=True)
-        k.GetStdHandle.restype = w.HANDLE
-        inp, out = (w.HANDLE(k.GetStdHandle(i)) for i in (-10, -11))
-        oldi, oldo = w.DWORD(), w.DWORD()
-        if not k.GetConsoleMode(inp, c.byref(oldi)) or not k.GetConsoleMode(
-            out, c.byref(oldo)
-        ):
-            raise OSError("Run Spying Eye from Windows Terminal.")
-
-        class Coord(c.Structure):
-            _fields_ = [("x", c.c_short), ("y", c.c_short)]
-
-        class Mouse(c.Structure):
-            _fields_ = [
-                ("p", Coord),
-                ("buttons", w.DWORD),
-                ("control", w.DWORD),
-                ("flags", w.DWORD),
-            ]
-
-        class Key(c.Structure):
-            _fields_ = [
-                ("down", w.BOOL),
-                ("repeat", w.WORD),
-                ("vk", w.WORD),
-                ("scan", w.WORD),
-                ("char", w.WCHAR),
-                ("control", w.DWORD),
-            ]
-
-        class Data(c.Union):
-            _fields_ = [("mouse", Mouse), ("key", Key)]
-
-        class Record(c.Structure):
-            _fields_ = [("kind", w.WORD), ("data", Data)]
-
-        pressed = False
-
-        def read(delay):
-            nonlocal pressed
-            if k.WaitForSingleObject(inp, int(delay * 1000)) != 0:
-                return None
-            records = (Record * 64)()
-            count = w.DWORD()
-            if not k.ReadConsoleInputW(inp, records, 64, c.byref(count)):
-                return b""
-            data = bytearray()
-            for rec in records[: count.value]:
-                if rec.kind == 1 and rec.data.key.down:
-                    if rec.data.key.vk in (13, 27, 81):
-                        return b"q"
-                    if rec.data.key.vk == 67:
-                        return b"c"
-                elif rec.kind == 2:
-                    m = rec.data.mouse
-                    down = bool(m.buttons & 1)
-                    b = 0 if down and not pressed else 35
-                    pressed = down
-                    data.extend(f"\033[<{b};{m.p.x + 1};{m.p.y + 1}M".encode())
-            return bytes(data) or None
-
-        try:
-            if not k.SetConsoleMode(out, oldo.value | 4) or not k.SetConsoleMode(
-                inp, (oldi.value | 0x98) & ~0x246
-            ):
-                raise OSError("Enable a modern Windows terminal.")
-            yield read
-        finally:
-            k.SetConsoleMode(inp, oldi)
-            k.SetConsoleMode(out, oldo)
-    else:
-        import termios
-        import tty
-
-        fd = sys.stdin.fileno()
-        old = termios.tcgetattr(fd)
-
-        def read(delay):
-            return os.read(fd, 4096) if select.select([fd], [], [], delay)[0] else None
-
-        try:
-            tty.setcbreak(fd, termios.TCSANOW)
-            yield read
-        finally:
-            termios.tcsetattr(fd, termios.TCSANOW, old)
-
-
-def live(info, code, panel=False):
-    layout = logo_layout(info)
-    info = [s.replace(LOGO_MARK, " " * len(LOGO_MARK)) for s in info]
-    colors = palette(code)
-    previous = size = None
-    x = y = tx = ty = 0
-    blink = -1
-    pending = b""
-    last = time.monotonic()
-    with terminal() as read:
-        try:
-            send(ESC + "?1049h" + ESC + "?25l")
-            if os.name != "nt":
-                send(ESC + "?1006h" + ESC + "?1003h")
-            while True:
-                cols, lines = os.get_terminal_size()
-                if (cols, lines) != size:
-                    size = cols, lines
-                    previous = None
-                    rows = max(1, lines - (0 if panel else 2))
-                    w = min(69, max(17, int(cols * 0.41)), max(11, rows * 3)) | 1
-                    h = min(rows, max(3, round(w * 0.32) | 1))
-                    top = max(1, (rows - h) // 2 + 1)
-                    right = w + 4
-                    out = [ESC + "2J"]
-                    enough = cols >= 22 and rows >= 3
-                    left = 2
-                    if (
-                        layout
-                        and layout[0] + 2 <= rows
-                        and layout[1] + len(LOGO_MARK) <= cols
-                    ):
-                        top, left, count = layout
-                        h = min(count, rows - top + 1)
-                        w = len(LOGO_MARK)
-                        enough = h >= 3 and left + w <= cols
-                        out.extend(
-                            pos(k + 1, 1) + fit(line, cols - 1)
-                            for k, line in enumerate(info[:rows])
-                        )
-                    elif enough and cols > 42:
-                        out.extend(
-                            pos(k + 1, right) + fit(s, cols - right - 1)
-                            for k, s in enumerate(choose(info, rows))
-                        )
-                    if not panel and lines > 2:
-                        out.append(
-                            pos(lines - 1, 2)
-                            + fit("Click to blink    C  Color    Q  Quit", cols - 3)
-                        )
-                    send("".join(out))
-                now = time.monotonic()
-                ease = 1 - math.exp(-(now - last) * 26)
-                last = now
-                x += (tx - x) * ease
-                y += (ty - y) * ease
-                age = now - blink
-                opening = min(1, max(0, 1 - age / 0.085, (age - 0.145) / 0.17))
-                state = round(x, 3), round(y, 3), round(opening, 2)
-                if enough and state != previous:
-                    send(
-                        "".join(
-                            pos(top + i, left) + row
-                            for i, row in enumerate(eye(w, h, *state, colors))
-                        )
-                    )
-                    previous = state
-                moving = abs(tx - x) + abs(ty - y) > 0.0004 or age < 0.33
-                data = read(0.02 if moving else 0.2)
-                if data is None:
-                    continue
-                if not data:
-                    return
-                if not panel:
-                    if any(
-                        key in data.lower() for key in (b"q", b"\r", b"\n", b"\x04")
-                    ):
-                        return
-                    if b"c" in data.lower():
-                        return "color"
-                pending = (pending + data)[-8192:]
-                for event in MOUSE.finditer(pending):
-                    button, mx, my = map(int, event.groups()[:3])
-                    dx = (mx - left - (w - 1) / 2) / (w * 0.48)
-                    dy = (my - top - (h - 1) / 2) / (h * 0.48)
-                    scale = max(1, math.hypot(dx, dy))
-                    tx, ty = 0.55 * dx / scale, 0.275 * dy / scale
-                    if (button & 227) == 0 and event[4] == b"M":
-                        blink = time.monotonic()
-                pending = MOUSE.sub(b"", pending)
-                pending = (
-                    pending[pending.rfind(b"\033") :] if b"\033" in pending else b""
-                )
-        finally:
-            if os.name != "nt":
-                send(ESC + "?1003l" + ESC + "?1006l")
-            send(RESET + ESC + "?25h" + ESC + "?1049l")
-
-
-def choose(info, n):
-    preferred = [
-        "OS:",
-        "Kernel:",
-        "Uptime:",
-        "CPU:",
-        "GPU:",
-        "Memory:",
-        "Disk ",
-        "Shell:",
-        "Packages:",
-        "Host:",
-    ]
-
-    def rank(i):
-        if i < 2:
-            return i
-        return next(
-            (
-                j + 2
-                for j, key in enumerate(preferred)
-                if SGR.sub("", info[i]).startswith(key)
-            ),
-            99,
-        )
-
-    return [info[i] for i in sorted(sorted(range(len(info)), key=rank)[:n])]
-
-
-def split(code):
-    import secrets
-
-    shell = os.getenv("SHELL") or "/bin/sh"
-    if not os.path.isabs(shell) or not os.access(shell, os.X_OK):
-        shell = "/bin/sh"
-    cmd = [sys.executable]
-    if not getattr(sys, "frozen", False):
-        cmd.append(str(Path(__file__).resolve()))
-    height = min(18, max(4, os.get_terminal_size().lines * 2 // 5))
-    args = [
-        "tmux",
-        "-L",
-        "eye-" + secrets.token_hex(8),
-        "-f",
-        "/dev/null",
-        "new-session",
-        "-e",
-        "SPYING_EYE_SESSION=1",
-        "-s",
-        "eye",
-        shell,
-        "-i",
-        ";",
-        "set",
-        "-g",
-        "status",
-        "off",
-        ";",
-        "set",
-        "-g",
-        "destroy-unattached",
-        "on",
-        ";",
-        "set",
-        "-g",
-        "mouse",
-        "on",
-        ";",
-        "set",
-        "-g",
-        "pane-active-border-style",
-        "fg=#" + code,
-        ";",
-        "split-window",
-        "-bd",
-        "-l",
-        str(height),
-        *cmd,
-        "--panel",
-        "--color",
-        code,
-    ]
-    for key in ["MouseDown1Pane", "DoubleClick1Pane", "TripleClick1Pane"]:
-        args.extend([";", "bind-key", "-n", key, "send-keys", "-Mt", "="])
-    args.extend(
-        [
-            ";",
-            "set-hook",
-            "-gw",
-            "pane-exited",
-            'if-shell -F "#{==:#{hook_pane},%0}" "kill-session -t eye"',
-        ]
-    )
-    return run_external(args).returncode
 
 
 # A shell function intercepts only interactive, argument-free invocations.
@@ -581,7 +102,10 @@ def profile():
 
 def hook(shell, target):
     frozen = getattr(sys, "frozen", False)
-    cmd = ([str(target)] if frozen else [sys.executable, str(target)]) + ["--run"]
+    interpreter = Path(sys.executable)
+    if os.name == "nt" and interpreter.name == "Spying-Eye.exe":
+        interpreter = interpreter.with_name("python.exe")
+    cmd = ([str(target)] if frozen else [str(interpreter), str(target)]) + ["--run"]
     if shell == "powershell":
         run = "& " + " ".join("'" + arg.replace("'", "''") + "'" for arg in cmd)
         body = f"""function global:fastfetch {{
@@ -617,6 +141,13 @@ end"""
         fi
     }}
 fi"""
+    launcher = run.rsplit(" ", 1)[0]
+    if shell == "powershell":
+        body += f"\nfunction global:spying-eye {{ {launcher} @args }}"
+    elif shell == "fish":
+        body += f"\nfunction spying-eye\n    {launcher} $argv\nend"
+    else:
+        body += f'\nfunction spying-eye {{ {launcher} "$@"; }}'
     return BEGIN + "\n" + body + "\n" + END + "\n"
 
 
@@ -678,8 +209,7 @@ def setup(remove=False):
     if not existing and shell == "fish" and before:
         raise RuntimeError(f"File already in use: {path}")
     frozen = getattr(sys, "frozen", False)
-    src = Path(sys.executable if frozen else __file__).resolve()
-    content = src.read_bytes()
+    content = Path(sys.executable).read_bytes() if frozen else portable()
     digest = hashlib.sha256(content).hexdigest()[:16]
     target = (
         ROOT
@@ -687,7 +217,7 @@ def setup(remove=False):
         / (
             "eye-"
             + digest
-            + (".exe" if frozen and os.name == "nt" else "" if frozen else ".py")
+            + (".exe" if frozen and os.name == "nt" else "" if frozen else ".pyz")
         )
     )
     if not target.exists() or target.read_bytes() != content:
@@ -718,60 +248,132 @@ def setup(remove=False):
     print(f"Installed in {path}. Open a new {shell} terminal and type fastfetch.")
 
 
+def doctor(c, issues):
+    print("Spying Eye 2.0 · diagnostics")
+    print(
+        "Terminal",
+        os.getenv("TERM", "unknown"),
+        "TTY",
+        sys.stdout.isatty(),
+        "Color",
+        os.getenv("COLORTERM", "unknown"),
+        shutil.get_terminal_size(),
+    )
+    for app in ("fastfetch", "tmux"):
+        print(app, shutil.which(app) or "missing")
+    print("Settings", ROOT, " | ".join(issues) or "OK", c["theme"])
+    manifest = ROOT / "installation.json"
+    if not manifest.exists():
+        print("Shell integration absent")
+        return
+    try:
+        record = json.loads(manifest.read_text(encoding="utf8"))
+        path = Path(record["profile"])
+        ok = path.read_bytes().decode("utf-8-sig").count(record["block"]) == 1
+        print("Profile", path, "OK" if ok else "changed or duplicate marker")
+        print(
+            "Installed app",
+            "OK"
+            if any(f.name in record["block"] for f in (ROOT / "bin").glob("eye-*"))
+            else "missing",
+        )
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print("Shell integration needs attention", exc)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--color", type=parse_color, help="preset number, name or RGB hex"
+        "action",
+        nargs="?",
+        choices=[
+            "preview",
+            "themes",
+            "theme",
+            "config",
+            "doctor",
+            "reset",
+            "install",
+            "uninstall",
+        ],
     )
-    parser.add_argument("--choose", action="store_true", help="reopen the color picker")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--shell",
-        action="store_true",
-        help="Linux: keep a shell below the eye using tmux",
-    )
-    mode.add_argument("--panel", action="store_true", help=argparse.SUPPRESS)
-    mode.add_argument(
-        "--static", action="store_true", help="print Fastfetch once and return"
-    )
-    mode.add_argument(
-        "--export",
-        action="store_true",
-        help="save the colored logo for Fastfetch file-raw",
-    )
-    mode.add_argument(
-        "--preview",
-        action="store_true",
-        help="live view without installing a shell function",
-    )
-    mode.add_argument(
-        "--uninstall",
-        action="store_true",
-        help="restore the original fastfetch command",
-    )
-    mode.add_argument("--run", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("name", nargs="?", choices=THEMES)
+    parser.add_argument("--theme", choices=THEMES)
+    parser.add_argument("--color", type=parse_color)
+    parser.add_argument("--choose", "--choose-theme", action="store_true")
+    parser.add_argument("--list-themes", action="store_true")
+    parser.add_argument("--reduced-motion", action="store_true")
+    parser.add_argument("--large", action="store_true")
+    parser.add_argument("--version", action="version", version="Spying Eye 2.0.0-dev")
+    group = parser.add_mutually_exclusive_group()
+    for key in ("preview", "shell", "static", "export", "uninstall", "panel", "run"):
+        group.add_argument(
+            "--" + key,
+            action="store_true",
+            help=argparse.SUPPRESS if key in ("run", "panel") else None,
+        )
     args = parser.parse_args()
-    if args.uninstall:
-        setup(remove=True)
+    if args.list_themes or args.action == "themes":
+        for t in THEMES.values():
+            print(f"{t.key:16}  {' / '.join(t.group)}  ·  {t.name}  ·  {t.description}")
         return
-    if os.name == "nt":
-        import ctypes
-
-        k = ctypes.windll.kernel32
-        k.GetStdHandle.restype = ctypes.c_void_p
-        handle = ctypes.c_void_p(k.GetStdHandle(-11))
-        value = ctypes.c_uint()
-        if k.GetConsoleMode(handle, ctypes.byref(value)):
-            k.SetConsoleMode(handle, value.value | 4)
+    if args.uninstall or args.action == "uninstall":
+        return setup(True)
+    c, issues = read(ROOT)
+    if args.action == "doctor":
+        return doctor(c, issues)
+    if args.action == "reset":
+        save(defaults(), ROOT)
+        print("Default settings restored.")
+        return
+    if args.name and args.action != "theme":
+        parser.error("Use theme ID or --theme ID")
+    selected = args.theme or args.name
+    if args.action == "theme" and not selected:
+        parser.error("Expected a theme ID")
+    if selected:
+        c["theme"] = selected
+    if args.color:
+        c["colors"][c["theme"]] = args.color
+    if (
+        args.action == "theme"
+        or args.theme
+        and not any(
+            (
+                args.action,
+                args.panel,
+                args.preview,
+                args.static,
+                args.export,
+                args.shell,
+                args.choose,
+            )
+        )
+    ):
+        save(c, ROOT)
+        print("Selected", c["theme"])
+        return
     interactive = sys.stdin.isatty() and sys.stdout.isatty()
-    installing = interactive and not (
-        args.run
-        or args.preview
-        or args.panel
-        or args.shell
-        or args.static
-        or args.export
+    if args.run and os.getenv("TMUX") and os.getenv("SPYING_EYE_SESSION"):
+        return
+    for sig in ("SIGTERM", "SIGHUP", "SIGTSTP"):
+        if hasattr(signal, sig):
+            signal.signal(getattr(signal, sig), stop)
+    args.preview |= args.action == "preview"
+    configure = args.action == "config" or args.choose
+    installing = interactive and not any(
+        (
+            configure,
+            args.preview,
+            args.run,
+            args.panel,
+            args.shell,
+            args.static,
+            args.export,
+        )
     )
+    if not interactive and (configure or args.action == "install"):
+        parser.error("Open an interactive terminal")
     if installing:
         record = ROOT / "installation.json"
         path = (
@@ -779,75 +381,85 @@ def main():
             if record.exists()
             else profile()[1]
         )
-        print("Choose a color to install live fastfetch for your account.")
-        print("Shell profile:", path)
-        print("Ctrl+C cancels. Use --preview to try it without changing the profile.")
-    code = args.color or saved()
-    if (
-        interactive
-        and (not code or args.choose or (installing and not args.color))
-        and not args.panel
-    ):
-        code = picker(code)
-    code = code or PRESETS["Ice blue"]
-    if not args.panel and saved() != code and (interactive or args.color):
-        remember(code)
+        print("Shell profile:", path, flush=True)
+    if configure or (installing and not (args.color or selected)):
+        c = selector(c, installing)
+        if c is None:
+            return
+        save(c, ROOT)
+        if configure and not args.preview:
+            return
+    elif not args.panel and (installing or args.color and not args.preview):
+        save(c, ROOT)
     if installing:
         setup()
-    if args.run and os.getenv("TMUX") and os.getenv("SPYING_EYE_SESSION"):
-        # A new interactive shell sources its profile again. Its eye is already visible.
-        return
-    if interactive and (args.run or installing):
+    if args.reduced_motion:
+        c["reduced"] = True
+    if args.large:
+        c.update(width=69, height=21, quality="high")
+    code = default_color(c)
+    if interactive and (args.run or installing or args.shell):
         if (
             os.name != "nt"
             and not os.getenv("TMUX")
             and shutil.which("tmux")
             and os.get_terminal_size().lines >= 8
+            and split(code, c["theme"], args.large, args.reduced_motion) == 0
         ):
-            if split(code) == 0:
-                return
-        # Never take over the keyboard when a split is not available.
-        args.static = True
-        if installing:
+            return
+        if args.shell:
             print(
-                "Static mode. For a live shell use Linux with tmux outside an existing session. Use --preview for the interactive view."
+                "Start outside tmux on Linux with tmux installed and at least 8 rows.",
+                file=sys.stderr,
             )
-    if args.export or args.static or not interactive:
-        logo = "\n".join(eye(35, 11, 0, 0, 1, palette(code)))
+            return 1
+        args.static = True
+    if args.static or args.export or not interactive:
+        logo = "\n".join(render(c["width"], c["height"], Frame(), c))
         if args.export:
-            ROOT.mkdir(parents=True, exist_ok=True)
+            ROOT.mkdir(exist_ok=True, parents=True)
             path = ROOT / "eye.txt"
-            path.write_bytes((logo + "\n").encode("utf8"))
+            replace_file(path, (logo + "\n").encode(), 0o600)
             print(path)
         elif shutil.which("fastfetch"):
+            if len(logo.encode()) > 27000:
+                import tempfile
+
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "eye.txt"
+                    path.write_bytes(logo.encode())
+                    return run_external(
+                        ["fastfetch", "--file-raw", str(path)]
+                    ).returncode
             return run_external(["fastfetch", "--data-raw", logo]).returncode
         else:
             print(logo)
         return
-    if args.shell:
-        if os.getenv("TMUX"):
+    while True:
+        native = (
+            c["width"] == 35
+            and c["height"] == 11
+            and (not args.panel or os.get_terminal_size().lines >= 11)
+        )
+        result = live(info_lines(native=native), c, args.panel)
+        if result == "reload":
+            continue
+        if result != "config":
             return
-        if (
-            os.name != "nt"
-            and shutil.which("tmux")
-            and os.get_terminal_size().lines >= 8
-        ):
-            return split(code)
-        print("Shell mode needs Linux, tmux and 8 terminal rows.", file=sys.stderr)
-        return 1
-    for sig in ("SIGTERM", "SIGHUP", "SIGTSTP"):
-        if hasattr(signal, sig):
-            signal.signal(getattr(signal, sig), stop)
-    info = info_lines(native=not args.panel or os.get_terminal_size().lines >= 11)
-    while live(info, code, args.panel) == "color":
-        code = picker(code)
-        remember(code)
+        picked = selector(c)
+        if picked is not None:
+            c = picked
+            save(c, ROOT)
 
 
-if __name__ == "__main__":
+def entry():
     try:
         sys.exit(main())
     except (OSError, RuntimeError, ValueError) as e:
         sys.exit(f"Spying Eye: {e}")
     except (KeyboardInterrupt, EOFError):
         pass
+
+
+if __name__ == "__main__":
+    entry()

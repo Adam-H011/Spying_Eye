@@ -1,86 +1,117 @@
 # Spying Eye
 
-An interactive ASCII eye for Fastfetch that follows your mouse cursor in real time. Click to blink. Run the download once, pick an iris color, then use **`fastfetch`** in new terminals.
+**2.0 · The Living Eye · Development preview**
 
-![Animated preview of the eye following a pointer and blinking in ice blue, crimson, amethyst and emerald](preview.gif)
+Move the mouse to look around. Click to blink. On Linux with tmux, type in the shell below the eye while it follows the pointer in the upper pane.
 
-## Download and run
+![Five eyes following a simulated pointer and blinking, drawn with the actual renderer](preview.gif)
 
-**Type under the live eye.** On Linux with tmux, plain `fastfetch` opens a live panel above a working shell. No extra flag or keypress is needed. The prompt is a new interactive shell in the current directory. Type `exit` to close the panel and return to the original shell.
+[All 13 themes](docs/GALLERY.md) · [Large renders](docs/detail.png) · [Measurements and compatibility](docs/VALIDATION.md)
 
-Install tmux once if missing. Fedora uses `sudo dnf install tmux`, CachyOS uses `sudo pacman -S tmux`, and Zorin OS uses `sudo apt install tmux`. Install Fastfetch separately if you want its system modules.
+## Try it first
 
-On Windows, without tmux, inside an unrelated tmux session, or in a terminal shorter than eight rows, the regular command prints a static eye and returns the prompt. Use `--preview` for a live standalone view on those systems.
-
-| System | Download | Start |
-| --- | --- | --- |
-| Linux x64 | [Spying-Eye-Linux-x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Linux-x64) | Open a terminal in the download folder and use the command below. |
-| Windows 11 x64 | [Spying-Eye-Windows-x64.exe](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Windows-x64.exe) | Open the executable. Windows Terminal is recommended. |
-| Linux with Python 3.9+ | [eye.py](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/eye.py) | Run `python3 eye.py`. No pip packages required. |
+Download and extract this branch, then open a terminal in the directory containing `eye.py`. Keep the `spying_eye` package alongside it. Python 3.9+ is the target. The runtime uses the standard library.
 
 ```sh
-chmod +x Spying-Eye-Linux-x64
-./Spying-Eye-Linux-x64
+python3 eye.py preview --theme predator
 ```
 
-1. **Run the download** as your regular user. The installer shows which shell profile it will update. Use `--preview` to try the eye without installing.
-2. **Choose a color** with **1–8** or enter a hex value such as `#ff3355`. Enter accepts the default. This installs the command for your account and starts the display.
-3. **Open a new terminal** and type `fastfetch`. If your shell already runs a plain `fastfetch` command at startup, that call now opens the eye automatically.
+Press **Q** or **Enter** to leave. **C** opens settings. Preview alone leaves your profile and preferences untouched. For a live Linux panel without installing, try `python3 eye.py --shell` outside tmux.
 
-Move the pointer in the upper panel and left-click to blink. Run the download again to change the color. In standalone preview mode, press **C** to recolor or **Q** to quit. Your choice persists. The download can be moved or deleted after setup.
+## Install for your account
 
-The two executables include Python. The Windows build is unsigned. [Release notes and SHA-256 checksums](https://github.com/Adam-H011/Spying_Eye/releases/latest) are available for each download.
+Choose **one** of these methods. The branch contains the development source. Downloads from older releases still contain the older engine.
 
-## Use it with Fastfetch
-
-Spying Eye adds a small function named `fastfetch` to your user shell. It uses the original Fastfetch program for the system information and requests a temporary logo area for the animation. Your Fastfetch executable, configuration, module order, colors and other settings stay on disk unchanged. Very small terminals may clip output. Without Fastfetch you get basic OS and CPU details.
-
-Commands with arguments, such as `fastfetch --version`, still invoke the original program. On Linux, `command fastfetch` bypasses the function. On Windows, use `fastfetch.exe`. Existing aliases or a later function definition can override the integration. Launchers that use an absolute executable path do not use shell functions.
-
-### Options for the downloaded file
-
-| Option | Effect |
+| Format | Start in an interactive terminal |
 | --- | --- |
-| `--uninstall` | Remove the shell integration. Open a new terminal afterward. |
-| `--preview` | Try the live view without changing your startup file. |
-| `--choose` | Reopen the color picker on startup. |
-| `--color crimson` | Save a preset or use a quoted hex value such as `--color '#00caff'`. |
-| `--shell` | Keep the eye above an interactive Linux shell. Requires tmux. |
-| `--static` | Print the colored eye once alongside Fastfetch and return to the prompt. |
-| `--export` | Save a static ANSI logo and print its path. |
+| Extracted source | `python3 eye.py` |
+| Single Python download | `python3 spying-eye.pyz` |
+| Linux x64 executable | `chmod +x Spying-Eye-Linux-x64` then `./Spying-Eye-Linux-x64` |
+| Windows x64 portable ZIP, experimental | Extract everything together. In PowerShell run `.\Spying-Eye.exe`. Keep this folder in place. |
 
-**To try the split shell without installing the function**, run:
+1. Check the profile path shown by the installer. Use **↑ / ↓** or **K / J** to browse a collection. Press **Enter** to select an eye.
+2. Open **Color** for eight presets or enter six hex digits such as `43dbff`. Choose **Theme default** to remove a color override.
+3. Press **S** to save and install. **Esc** goes back and **Q** cancels the menu. Open a new terminal and run **`fastfetch`**.
 
-```sh
-./Spying-Eye-Linux-x64 --shell
+A pre-existing bare `fastfetch` call at startup now invokes the eye automatically. The installer does not add an automatic startup call. It backs up an existing profile and adds a marked block containing two shell functions. It leaves your Fastfetch binary and configuration alone. No root access is needed for setup.
+
+### Keep typing
+
+With tmux and at least eight rows, running plain `fastfetch` outside tmux on Linux starts a **new interactive shell in your current directory**. The lower pane keeps keyboard focus during mouse clicks in the upper pane. Use `exit` to return to the previous shell. Unsaved state such as local shell variables may differ in the new shell. The panel checks for saved settings changes every second.
+
+The standard 35×11 view uses Fastfetch's logo position when available. Custom sizes and small panes can reflow or shorten system information. Supplying arguments or redirecting the command passes through to the installed Fastfetch program. Use `command fastfetch` on Linux or `fastfetch.exe` in PowerShell to bypass the integration.
+
+Without tmux, in an unrelated tmux session, in a short terminal or on native Windows, the normal command prints a static eye and returns the prompt. Use `spying-eye preview` for standalone animation. A second plain call inside Spying Eye's own tmux session is ignored to prevent nesting.
+
+## Themes
+
+![The complete set of centered 35 by 11 renders](docs/gallery.png)
+
+- **Classic** includes the original ice-blue Observer, Predator's slit pupil, Void's distorted light ring and Phantom's pale haze.
+- **Sci-Fi** includes Cybernetic's mechanical shutter, Glitch's brief color offsets and Retro's green scanlines.
+- **Anime** contains standalone, unofficial eye motifs. Naruto includes a Sharingan submenu with one, two and three tomoe, plus Rinnegan and Byakugan. Tokyo Ghoul includes Kakugan.
+- **Cyberpunk: Edgerunners** remains pending. This build has no character-specific animated replicas or empty menu entries. See [remaining work](docs/VALIDATION.md#remaining-work).
+
+The ASCII geometry and motion are generated by Spying Eye. Third-party names and designs belong to their respective owners. The fan studies are unofficial and imply no endorsement or permission to distribute third-party material. The application contains no anime images.
+
+## Commands
+
+Use these after setup in a new terminal. Before setup, substitute `python3 eye.py` or the downloaded launcher for `spying-eye`.
+
+| Command | Result |
+| --- | --- |
+| `spying-eye themes` or `--list-themes` | Show IDs, groups and descriptions |
+| `spying-eye preview --theme sharingan --large` | Try the 69×21 three-tomoe view, space permitting |
+| `spying-eye --preview --theme cybernetic --reduced-motion` | Try the mechanical eye with automatic motion suppressed |
+| `spying-eye theme rinnegan` or `spying-eye --theme rinnegan` | Save the new theme without reinstalling |
+| `spying-eye theme observer --color '#43dbff'` | Select Observer and save its color |
+| `spying-eye config`, `--choose` or `--choose-theme` | Open settings without changing the shell setup |
+| `spying-eye --static` | Print once |
+| `spying-eye --export` | Save the ANSI logo to eye.txt and print the path |
+| `spying-eye --shell` | Request the live Linux split explicitly |
+| `spying-eye doctor` | Check terminal, tools, profile and preferences without changing them |
+| `spying-eye reset` | Immediately restore default preferences |
+| `spying-eye --uninstall` | Remove the managed shell block |
+
+Using `--color crimson` by itself follows the original setup path and installs in an interactive terminal. Use `--preview --color crimson` to try it temporarily.
+
+## Preferences
+
+Open **Animation** for tracking, blinks, speed, sleep and effects. **Performance** includes size, cell aspect ratio, quality, FPS, reduced motion and optional local reactions. Reduced motion retains manual tracking and click-to-blink. Small or basic terminals get a text selector.
+
+Settings live in `$XDG_CONFIG_HOME/spying-eye/settings.json` (normally `~/.config/spying-eye/settings.json`) or `%APPDATA%\spying-eye\settings.json`. Legacy `color.json` is read as Observer's override until the first save. Writes use atomic replacement. Invalid fields fall back to defaults and the previous damaged file is backed up on save.
+
+```json
+{
+  "version": 2,
+  "theme": "observer",
+  "colors": {"observer": "43dbff"},
+  "width": 35, "height": 11, "aspect": 2.0,
+  "speed": 1.0, "sensitivity": 1.0, "sleep": 90,
+  "fps": 30, "quality": "auto", "reduced": false,
+  "effects": true, "theme_effects": {"glitch": false},
+  "reactions": false
+}
 ```
 
-Move and click in the upper pane. The lower pane keeps keyboard focus. Run this from outside tmux. If a startup file calls `fastfetch` again inside the panel session, Spying Eye skips that call to avoid nesting.
-## What changes and how to undo it
+Variants have their own IDs. Omitted fields use [defaults](spying_eye/config.py). Quality accepts `auto`, `high` and `eco`. FPS ranges from 5 to 60. Sleep is in seconds of pointer inactivity, with zero disabling sleep. Boolean switches include `tracking`, `blink`, `double`, `idle`, `glances`, `dilation`, `reflection` and `rotation`.
 
-Setup stores a local copy under the Spying Eye settings directory and adds one marked block to the current user's profile. It backs up an existing profile before editing. Bash uses `~/.bashrc`, Zsh uses `.zshrc` under `ZDOTDIR` or the home directory, and Fish uses `conf.d/spying-eye.fish`. On Windows, setup targets the current-user, all-hosts profile for PowerShell 7 if available, otherwise Windows PowerShell. Profile loading must be enabled. Command Prompt is not supported.
+Local reactions are off by default. On Linux the live view can read CPU, available memory and discharging battery status at most once every five seconds. Missing sensors are skipped. Reactions never rewrite colors. No telemetry or background service is required.
 
-To restore the original command, run the same download with `--uninstall` and open a new terminal.
+## Updates and removal
 
-```sh
-./Spying-Eye-Linux-x64 --uninstall
-```
+Run the **new** download and save again. This replaces the existing managed block. Reopen the terminal. Keep the Python interpreter used for a Python install available. On Windows keep the extracted portable runtime until after uninstalling.
 
-```powershell
-.\Spying-Eye-Windows-x64.exe --uninstall
-```
+Run `spying-eye uninstall` and open a fresh terminal to restore normal Fastfetch. This keeps preferences, backups and installed copies under the settings directory. Bash uses `~/.bashrc`, Zsh uses `.zshrc` under `ZDOTDIR` or home, and Fish uses its `conf.d/spying-eye.fish`. Windows targets the current user's all-hosts PowerShell profile, preferring pwsh.
 
-The uninstaller removes only its own block and keeps later edits. It leaves your color, backups and app copy in the settings directory. After uninstalling you can delete that directory.
+## Compatibility and troubleshooting
 
-## Compatibility
+- **Fedora x64** was exercised with Bash, Fish, Fastfetch and tmux. CachyOS, Zorin OS, Zsh and Windows desktop interaction still need direct testing. Try the Python bundle if the Linux binary requires newer system libraries.
+- **No movement?** Use a true-color terminal with mouse reporting, move inside the upper pane and check tracking in Animation. Use `spying-eye doctor` to check for tmux and Fastfetch. Without Fastfetch, a small OS summary is available in the live view.
+- **Missing details?** Enlarge the terminal. Try at least 80 columns for the default view or 160 columns and 25 rows for a large standalone preview. Adjust cell aspect for your font.
+- **Wrong command?** Check `type fastfetch` or `Get-Command fastfetch`. A later alias, disabled profile or absolute path can bypass a shell function. Setup stops if its managed block has been edited.
+- **Performance** on the tested Fedora host averaged 0.196 ms to draw a centered Observer frame. The short active test used 1.2% of one logical CPU. Idle animations have a measurable cost. See the [full test conditions](docs/VALIDATION.md).
 
-- **Fedora** was tested with a mouse-capable terminal and tmux. The x64 binary is built on Ubuntu 22.04 for modern glibc systems, including current CachyOS and Zorin OS. Those two distributions have not been tested directly.
-- **Other Linux systems** including ARM, Alpine and older glibc systems can try the Python file. Use an interactive terminal supporting true color and SGR mouse reporting. A terminal at least 80 columns wide gives the system details more room.
-- **Windows 11** support is experimental. The executable build and export were checked on a Windows runner. PowerShell integration and mouse input have not been tested on a Windows desktop. Mouse input needs an interactive Windows console. For split-shell mode, use the Linux version in WSL with tmux.
-- If your terminal intercepts mouse events, try another terminal emulator or use `--static`. If Fastfetch is missing, install it from your distribution's packages or run the basic view.
+## Contributing
 
-Spying Eye saves the selected color in `$XDG_CONFIG_HOME/spying-eye/color.json` (normally `~/.config/spying-eye/color.json`) or `%APPDATA%\spying-eye\color.json`. The optional export goes in the same directory.
-
-## Development
-
-Run `python3 -m unittest -v` in the repository. The [build workflow](.github/workflows/build.yml) tests and bundles the Linux and Windows executables with PyInstaller.
+Start with the [theme guide](docs/GALLERY.md#adding-a-theme) and [validation commands](docs/VALIDATION.md). Include small and large renders, interaction checks and a note on terminal and font. Keep the runtime dependency-free. Contribute original artwork and code, and leave private reference images out of Git and build inputs.

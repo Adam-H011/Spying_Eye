@@ -14,11 +14,18 @@ jobs:
             asset: Spying-Eye-Windows-x64.exe
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m unittest -v
+      - run: python -m spying_eye.bundle
+      - run: python dist/spying-eye.pyz themes
+      - uses: actions/upload-artifact@v6
+        if: runner.os == 'Linux'
+        with:
+          name: spying-eye-python
+          path: dist/spying-eye.pyz
       - run: python -m pip install pyinstaller==6.16.0
       - run: python -m PyInstaller --onefile --console --name Spying-Eye eye.py
       - name: Check executable and saved color
@@ -27,7 +34,7 @@ jobs:
           mv dist/Spying-Eye* "dist/${{ matrix.asset }}"
           "dist/${{ matrix.asset }}" --color crimson --export
           "dist/${{ matrix.asset }}" --help
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}

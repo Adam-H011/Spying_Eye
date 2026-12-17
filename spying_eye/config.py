@@ -51,6 +51,7 @@ def defaults():
         height=11,
         aspect=2.0,
         quality="auto",
+        hd=False,
         reduced=False,
         reactions=False,
         theme_effects={},

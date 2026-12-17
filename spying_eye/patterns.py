@@ -82,14 +82,15 @@ def tomoe(r, a, x, y, n, f, s):
     # Fold into a single sector, then sweep a tapered hook around its rounded head.
     span = 2 * pi / s.marks
     angle = (a + pi / 3 - f.rotation + span / 2) % span - span / 2
-    u, v = r * sin(angle), 0.61 - r * cos(angle)
-    if u * u + v * v < 0.165**2:
+    u, v = r * sin(angle), r * cos(angle) - 0.59
+    if u * u + v * v < 0.134**2:
         return 4, 1
-    if -0.07 < u < 0.38 and abs(v + 0.12 + 0.22 * u - 1.7 * u * u) < 0.14 * (
-        1 - u / 0.38
+    if (
+        0.05 < v < 0.29
+        and abs(u + 0.082 - 3.5 * (v - 0.065) ** 2) < 0.082 * (0.29 - v) / 0.23
     ):
         return 4, 1
-    if abs(r - 0.61) < 0.026:
+    if abs(r - 0.59) < 0.026:
         return 0, 0.95
     return 1, 1.0 - 0.27 * r * r + 0.12 * n
 
@@ -149,36 +150,12 @@ def pearl(r, a, x, y, n, f, s):
 
 def finish(spec, f, pen, k, letter, r, x, y, n, edge, w, px, i, effect):
     """Directional strokes and density accents for the built-in materials."""
-    if spec.key == "rinnegan" and r >= spec.pupil * f.pupil:
-        # Trace a dark tangential contour with brighter strokes between bands.
-        spacing = max(0.345, 6.4 * px) + 0.006 * sin(f.time)
-        band = r / spacing
-        distance = abs(band - round(band))
-        if distance < 0.16 and band > 0.5:
-            pen, k = 0, 12
-            if abs(x) < 0.42 * abs(y):
-                letter = "_" if y > 0 else "-"
-            elif abs(y) < 0.40 * abs(x):
-                letter = "(" if x < 0 else ")"
-            else:
-                letter = "/" if x * y > 0 else chr(92)
-        else:
-            pen = 1
-            k = max(
-                3,
-                min(15, round((0.51 + distance) * 15 * min(1, 0.65 + edge * w * 0.22))),
-            )
-            letter = ".:+x#@"[round(k / 3)]
-    elif pen == 4 and r < 1:
+    if pen == 4 and r < 1:
         letter = "@"
-    elif spec.marks and pen == 1 and k > 11:
-        letter = "%%#@#&"[int(6 * n)]
     elif spec.key == "phantom" and abs(r - 0.86) < 0.12:
         letter = "*+oO"[int(n * 4)]
     elif spec.key == "retro" and pen != 4 and effect and i % 2 == 0:
         letter = ".:+*%@@"[round(k / 2.5)]
-    elif r > 1 and spec.key == "kakugan" and pen == 0:
-        letter = "/" if x * y > 0 else "\\"
     elif spec.key == "retro" and i % 2 and effect and pen != 4:
         letter = "---==+"[int(n * 6)]
     elif spec.lid == "housing" and r > 1:
@@ -187,16 +164,6 @@ def finish(spec, f, pen, k, letter, r, x, y, n, edge, w, px, i, effect):
         letter = (">:*x%#" if x < 0 else "<:*x%#")[int(n * 6)]
     elif spec.key == "void" and pen == 3:
         letter = "@"
-    if spec.key == "kokushibo" and r < 0.8 and pen == 4:
-        # Give horizontal seal strokes their own glyph when rows are scarce.
-        pen, k = 0, 6
-        letter = "|" if abs(x) < 0.10 and y < -0.29 else "-" if y < 0.13 else "/"
-    if spec.key == "geass" and r < 1 and pen == 3:
-        letter = "@" if abs(x) < 0.25 else "/" if x > 0 else chr(92)
-    if spec.key == "sasuke-rinnegan" and pen == 0:
-        letter = "."
     if f.light and pen != 4:
         k = min(15, k + round(4 * f.light))
-        if spec.key == "kakugan" and r > 1 and pen == 0 and f.light > 0.22:
-            pen = 1
     return pen, k, letter

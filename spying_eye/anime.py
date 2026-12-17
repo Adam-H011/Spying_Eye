@@ -10,83 +10,90 @@ def sector(a, count, phase=0):
 
 def mangekyou(r, a, x, y, n, f, s):
     if r > 1:
-        return 3, 0.69 + 0.21 * n
+        return 3, 0.77 + 0.16 * n
     ink = (4, 1)
-    red = (1, 1 - 0.19 * r * r + 0.1 * n)
-    if r > 0.95:
+    red = (1, 1.07 - 0.19 * r * r + 0.06 * n)
+    if r > 0.937:
         return ink
     a -= f.rotation
     key = s.key
-    pupil = s.pupil * f.pupil
+    # Angle from the top of the eye within one repeat of the design.
+    theta = (a + pi / 2) % (2 * pi / 3)
     t = sector(a, 3, -pi / 2)
     u, v = r * cos(t), r * sin(t)
+    pupil = s.pupil * f.pupil
     if key == "mangekyou-itachi":
-        # Three swept blades with tapering tips.
-        blade = sector(a - 0.95 * r * r + 0.42, 3, -pi / 2)
-        inside = r > 0.15 and (r < 0.32 or abs(blade) < 0.95 * (1 - r) ** 1.18 + 0.055)
-        return ink if inside and r > pupil else red
-    if key == "mangekyou-izuna":
-        return ink if r > pupil and (r < 0.63 or abs(v) < 0.222) else red
-    if key == "mangekyou-shisui":
-        t = sector(a, 4)
-        u, v = r * cos(t), r * sin(t)
-        return (
-            ink
-            if r < pupil
-            or (
-                r > 0.235
-                and (
-                    r < 0.52
-                    or -0.45 * (1 - u) < v < 0.88 * (1 - u)
-                    and u > 0.38
-                    and v < 0.13
-                )
-            )
-            else red
-        )
-    if key in ("mangekyou-madara", "eternal-madara"):
-        d = hypot(u - 0.57, v)
-        if d < 0.143:
+        # The trailing edge doubles back around the central hub.
+        if r < pupil:
             return red
-        if key == "eternal-madara" and u > 0.57 and abs(v) < 0.093:
+        if r < 0.287:
             return ink
-        boundary = 0.737 - 0.038 * cos(3 * t) + 0.075 * sin(3 * t)
-        return ink if r < pupil or d < 0.25 or abs(r - boundary) < 0.058 else red
-    if key == "mangekyou-obito":
-        # Offset crescents wrap the three spokes.
-        arc = hypot(u + 0.015, v - 0.30)
-        blade = u > 0.19 and -0.25 + 0.28 * u < v < 0.41 * (1 - u) + 0.12
-        return (
-            ink
-            if r > pupil and (r < 0.39 or blade or (0.64 < arc < 0.765 and v < 0))
-            else red
+        d = (r - 0.285) ** 0.5
+        start = 0.79 + d * (-3.37 + d * (4.53 - 1.59 * d))
+        end = 0.52 + d * (3.265 + d * (-3.36 + 2.324 * d))
+        return red if start < theta < end or start < theta - 2 * pi / 3 < end else ink
+    if key == "mangekyou-izuna":
+        return ink if r > pupil and (r < 0.634 or abs(v) < 0.232) else red
+    if key == "mangekyou-shisui":
+        # Four hooked vanes, each with one straight and one curved side.
+        t = (a + pi / 2 - 0.165) % (pi / 2)
+        d = t - 0.38
+        boundary = 0.488 + 0.19 * d * d + 0.106 * d**4 + 0.024 * max(0, -d) * 4
+        return ink if r < pupil or 0.214 < r < boundary else red
+    if key in ("mangekyou-madara", "eternal-madara"):
+        d = hypot(u - 0.597, v)
+        if d < 0.15:
+            return red
+        if (
+            key == "eternal-madara"
+            and r > 0.68
+            and abs(r * sin(theta - pi / 3)) < 0.229
+        ):
+            return ink
+        # The inner and outer edges of the scallop have different curvature.
+        inner = (
+            0.627 + 0.033 * (theta - 1.0) - 0.10 * exp(-(((theta - 0.40) / 0.31) ** 2))
         )
-    # Intersections of three long lens shapes form Sasuke's six petals.
-    petal = abs(sector(a, 6, pi / 2))
-    edge = r * sin(petal) - 0.45 * (1 - (r * cos(petal)) ** 2)
+        outer = (
+            0.734
+            + 0.063 * (theta - 1.37) ** 2
+            + 0.085 * exp(-(((theta - 2.094) / 0.31) ** 2))
+        )
+        return ink if r < pupil or d < 0.245 or inner < r < outer else red
+    if key == "mangekyou-obito":
+        # A concave triangle and three overlapping arcs.
+        d = abs(theta - pi / 3)
+        hub = 0.313 + 0.43 * d * d + 0.32 * d**4
+        inner = 0.574 + 0.047 * theta
+        outer = 0.683 + 0.094 * (theta - 1.61) ** 2
+        return ink if r > pupil and (r < hub or inner < r < outer) else red
+    # Three intersecting pointed lenses. The side walls are circular arcs.
     if key == "eternal-sasuke":
         if r < pupil:
             return red
-        if r < 0.31 or (abs(v) < 0.17 * (1 - u) + 0.026 and u > 0.15):
+        spoke = theta - pi / 3
+        if r * (abs(sin(spoke)) + 0.23 * cos(spoke)) < 0.169:
             return ink
     elif r < pupil:
         return ink
-    inner = r * sin(pi / 3 - petal) - 0.45 * (1 - (r * cos(pi / 3 - petal)) ** 2)
-    return (
-        ink
-        if edge > -0.018
-        or abs(inner) < 0.042
-        or abs(r * cos(petal) - 0.45 * (1 - (r * sin(petal)) ** 2)) < 0.031
-        else red
-    )
+    t = abs(sector(a, 6, pi / 2))
+    limit = (0.954**2 - r * r) / 2.32
+    if r * sin(t) > limit - 0.023:
+        return ink
+    if (
+        abs(r * sin(pi / 3 - t) - limit) < 0.026
+        or abs(r * sin(pi / 3 + t) - limit) < 0.026
+    ):
+        return ink
+    return red
 
 
 def six_tomoe(r, a, x, y, n, f, s):
-    # Two alternating triangles on the first two concentric tracks.
+    # Two alternating triangles on the second and fourth tracks.
     if r < s.pupil * f.pupil:
         return 4, 1
-    spacing = 0.388 + 0.006 * sin(f.time)
-    for j, phase in ((1, -pi / 2), (2, pi / 2)):
+    spacing = 0.205 + 0.003 * sin(f.time)
+    for j, phase in ((2, pi / 2), (4, -pi / 2)):
         t = sector(a, 3, phase)
         u, v = r * sin(t), r * cos(t) - j * spacing
         if u * u + v * v < 0.123**2 or (
@@ -95,7 +102,7 @@ def six_tomoe(r, a, x, y, n, f, s):
         ):
             return 4, 1
     band = abs(r / spacing - round(r / spacing))
-    return (0, 0.71) if r > 0.22 and band < 0.114 else (1, 0.83 + 0.23 * band)
+    return (0, 0.71) if r > 0.16 and band < 0.125 else (1, 0.83 + 0.23 * band)
 
 
 def kurama(r, a, x, y, n, f, s):
@@ -160,19 +167,27 @@ def lucy(r, a, x, y, n, f, s):
 
 
 def david(r, a, x, y, n, f, s):
-    if r > 1:
-        return 8, 0.4 + 0.23 * n + 0.21 * abs(sin(23 * a + 4 * r))
-    if (
-        r > 0.94
-        or hypot(x - (0.054 * f.light * sin(9 * f.time) if f.time else 0), y)
-        < 0.093 * f.pupil
-    ):
+    # The normal iris is brown, with a shaded top and a narrow amber crescent.
+    # During an episode the pupil contracts independently of the opening lid.
+    state = f.episode
+    if state:
+        x += state * (0.045 + 0.06 * f.light) * sin(13 * f.time)
+        y += state * 0.036 * sin(11 * f.time)
+        r = hypot(x, y)
+    if state > 0.9:
+        return (4, 1) if r < 0.122 * f.pupil else (3, 0.97 + 0.025 * n)
+    if r < (0.48 - 0.39 * state) * f.pupil:
+        if state < 0.35 and hypot(x + 0.22 + f.shine, y + 0.21) < 0.116:
+            return 3, 1
         return 4, 1
-    if f.time:
-        shift = 0.16 * sin(4 * f.time) * (0.33 + f.light)
-        if abs(hypot(x + shift, y) - 0.84) < 0.055:
-            return (7 if x > 0 else 6), 0.79
-    return 1, 0.95 - 0.13 * r + 0.07 * n
+    edge = 1 - 0.84 * state
+    if r > edge:
+        return 3, 0.97 + 0.025 * n
+    if r > edge * 0.85:
+        return 4, 1
+    if y < -0.17:
+        return 0, 0.84
+    return 1, 0.72 + 0.46 * y + 0.09 * n
 
 
 def faraday(r, a, x, y, n, f, s):
@@ -326,15 +341,15 @@ def collection():
         "david",
         "David Martinez",
         edge,
-        "Pale iris with chromatic echoes",
-        "bdffe6",
+        "Amber gaze and brief green echoes",
+        "c78347",
         david,
         lid="round",
-        radius=0.49,
+        radius=0.405,
         aperture=0.54,
-        inks=("9d5268",),
+        inks=("16ed95", "087c60", "6dffbe", "c2e3e2"),
         effect="echo",
-        pupil=0.08,
+        pupil=0.48,
     )
     yield make(
         "faraday",

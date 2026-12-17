@@ -174,7 +174,7 @@ def populate():
                 0.47,
                 0.51,
                 rotation=0.32,
-                pupil=0.215,
+                pupil=0.165,
                 marks=n,
             )
             for n, key in enumerate(("sharingan-1", "sharingan-2", "sharingan"), 1)

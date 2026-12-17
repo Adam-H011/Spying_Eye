@@ -34,9 +34,9 @@ with tempfile.TemporaryDirectory() as folder:
             name = ("kokushibo", "rebecca", "david", "six-eyes", "sharingan", "lucy")[
                 i // 100
             ]
-            cfg = dict(defaults(), theme=name)
+            cfg = dict(defaults(), theme=name, hd=True)
             reaction = Reaction()
-            motion = Motion(cfg, t, seed=21)
+            motion = Motion(cfg, t - 5.8 if name == "david" else t, seed=21)
         block = array("h", (sound(j / 16000) for j in range(i * 320, i * 320 + 320)))
         track.extend(block)
         audio = analyzer.feed(block, t)

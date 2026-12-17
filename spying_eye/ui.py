@@ -46,6 +46,7 @@ NAMES = {
     "reactions": "Local system reactions",
     "aspect": "Cell height / width",
     "fps": "FPS limit",
+    "hd": "Anime HD blocks",
 }
 
 
@@ -108,7 +109,7 @@ def menu(path, c):
         )
     elif heading in ("Performance", "Animation"):
         keys = (
-            ["fps", "quality", "size", "aspect", "reduced", "reactions"]
+            ["hd", "fps", "quality", "size", "aspect", "reduced", "reactions"]
             if heading == "Performance"
             else ["speed", "sensitivity", "sleep", *FLAGS]
         )
@@ -244,7 +245,7 @@ def selector(settings, install=False, pulse_config=False):
                     accent
                     + "SPYING EYE   /   "
                     + RESET
-                    + ("  >  ".join(path) or "Anime Eyes   2.2"),
+                    + ("  >  ".join(path) or "Anime Eyes   2.3"),
                 )
                 center = start + max(0, (free - width) // 2)
                 for i, row in enumerate(rows):

@@ -21,6 +21,7 @@ class Frame:
     light: float = 0.0
     accent: float = 0.0
     surge: float = 0.0
+    episode: float = 0.0
 
 
 def smooth(t):
@@ -114,6 +115,12 @@ class Motion:
         pulse *= 1 - 0.08 * max(self.alert, 0)
         spin = t * s.rotation if auto and c["rotation"] else 0
         fx = auto and c["effects"] and c["theme_effects"].get(s.key, True) and s.effect
+        episode = 0.0
+        if fx == "echo":
+            # One short break in a calm gaze. Timing is independent of audio and FPS.
+            phase = (t - 6) % 16
+            episode = smooth(phase / 0.52) * smooth((2.8 - phase) / 0.88)
+            self.moving |= episode > 0
         shine = 0.05 * math.sin(t * 1.06) if auto and c["reflection"] else 0
         return Frame(
             round(self.x, 3),
@@ -124,6 +131,7 @@ class Motion:
             round(pulse, 3),
             round(shine, 3),
             self.alert,
+            episode=round(episode, 4),
         )
 
     def delay(self):

@@ -1,6 +1,6 @@
-# Spying Eye 2.2 · Validation
+# Spying Eye 2.3 · Validation
 
-The Anime Expansion adds 24 procedural themes for a total of 38. The 35-test suite includes geometry checks for the eight Mangekyō masks under rotation, two sets of three tomoe, Hoshino star polarity, Rebecca's palette and the Edgerunners menu. The renderer and Pulse tests iterate across the registry. These checks measure consistency, not exact likeness.
+The Anime Expansion adds 24 procedural themes for a total of 38. The 38-test suite includes geometry checks for the eight Mangekyō masks under rotation, two sets of three tomoe, Hoshino star polarity, Rebecca's palette and the Edgerunners menu. The renderer and Pulse tests iterate across the registry. Tests cover David’s transition timing, blink, recovery, effect controls and HD output dimensions. Likeness still requires visual inspection.
 
 See the [gallery](GALLERY.md) for compact rendering limits and [Pulse measurements](PULSE.md) for audio performance.
 
@@ -13,7 +13,7 @@ See the [gallery](GALLERY.md) for compact rendering limits and [Pulse measuremen
 | CLI and setup | eye.py handles flags, per-user installation, backup, update, diagnostics and uninstall. bundle.py packages source as a single Python zip app. |
 | Theme library | registry.py provides IDs, groups, capabilities and defaults. patterns.py samples procedural materials. observer.py preserves the original eye. |
 | Animation | motion.py produces time-based frames for tracking, blinks, drift, dilation, glances, sleep, wake and lens rotation. sensors.py samples optional Linux signals at five-second intervals. |
-| Drawing | render.py caches geometry and pigments. engine.py adapts frame rates, skips unchanged frames, writes changed rows and reads split mouse reports. |
+| Drawing | render.py caches geometry and pigments. portrait.py and blocks.py share anime materials for ASCII and HD. engine.py adapts frame rates, skips unchanged frames, writes changed rows and reads split mouse reports. |
 | Terminal | terminal.py manages POSIX and Win32 input and restoration. integration.py calls Fastfetch and launches an isolated tmux session. |
 | Settings | ui.py previews edits until save. config.py validates version 2 JSON, reads v1 color settings and uses atomic replacement. |
 

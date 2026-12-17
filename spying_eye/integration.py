@@ -109,7 +109,7 @@ def choose(info, n):
     return [info[i] for i in sorted(sorted(range(len(info)), key=rank)[:n])]
 
 
-def split(code, theme="observer", large=False, reduced=False):
+def split(code, theme="observer", large=False, reduced=False, hd=False):
     import secrets
 
     shell = os.getenv("SHELL") or "/bin/sh"
@@ -164,6 +164,7 @@ def split(code, theme="observer", large=False, reduced=False):
         "--color",
         code,
         *(["--large"] if large else []),
+        "--hd" if hd else "--ascii",
         *(["--reduced-motion"] if reduced else []),
     ]
     for key in ["MouseDown1Pane", "DoubleClick1Pane", "TripleClick1Pane"]:

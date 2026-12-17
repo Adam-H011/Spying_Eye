@@ -35,6 +35,7 @@ jobs:
         run: |
           mv dist/Spying-Eye* "dist/${{ matrix.asset }}"
           "dist/${{ matrix.asset }}" --color crimson --export
+          "dist/${{ matrix.asset }}" --theme david --hd --export
           "dist/${{ matrix.asset }}" --help
       - uses: actions/upload-artifact@v6
         with:

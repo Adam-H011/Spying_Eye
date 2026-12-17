@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
         '{"modules":[{"type":"custom","format":"MY_FORMAT"},"os","kernel","uptime","shell"]}'
     )
 
-    def test(cmd, install):
+    def test(cmd, install, david=False):
         pid, fd = pty.fork()
         if not pid:
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 112, 0, 0))
@@ -83,7 +83,13 @@ with tempfile.TemporaryDirectory() as tmp:
             assert snap() != a
             os.write(fd, b"\033[<0;17;5M")
             read(0.11)
-            assert "─" in snap()
+            if david:
+                # In block mode a blink collapses the eye to the narrow lid.
+                quads = "▘▝▀▖▌▞▛▗▚▐▜▄▙▟█"
+                opened = sum(ch in quads for ch in a)
+                assert opened > 70 and sum(ch in quads for ch in snap()) < opened, a
+            else:
+                assert "─" in snap()
             os.write(fd, b"\033[<0;17;5m")
             read(0.3)
             os.write(fd, b"LO999\r")
@@ -102,8 +108,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
     test(sys.argv[1:], True)
     test(["bash", "-i"], False)
+    subprocess.run(sys.argv[1:] + ["theme", "david", "--hd"], check=True)
     with profile.open("a") as f:
         f.write("fastfetch\n")
-    test(["bash", "-i"], False)
+    test(["bash", "-i"], False, david=True)
     subprocess.run(sys.argv[1:] + ["--uninstall"], check=True)
     assert profile.read_text() == 'PS1="REAL_PROMPT> "\nfastfetch\n'

@@ -1,15 +1,16 @@
-"""Transparent foreground-only ASCII rasterizer."""
+"""Terminal rasterizers and shared pigment ramps."""
 
 from functools import lru_cache
 from math import atan2, hypot, pi
 
 from .config import default_color
 from .observer import RESET, eye, palette, rgb
+from .portrait import portrait
 from .registry import THEMES
 
 
 @lru_cache(64)
-def pigments(code, extra=()):
+def pigments(code, extra=(), raw=False):
     base = bytes.fromhex(code)
     stops = [(0.41, 0), (0.99, 0), (0.54, 117), (0, 248), (0, 12), (0, 123)]
     samples = []
@@ -22,6 +23,14 @@ def pigments(code, extra=()):
         samples.append(col)
     samples.extend([[244, 42, 74], [69, 234, 250]])
     samples.extend(bytes.fromhex(code) for code in extra)
+    if raw:
+        return tuple(
+            tuple(
+                tuple(min(255, round(v * (0.27 + 0.76 * i / 15))) for v in color)
+                for i in range(16)
+            )
+            for color in samples
+        )
     return tuple(
         tuple(
             rgb(tuple(round(v * (0.52 + 0.48 * i / 15)) for v in color))
@@ -88,10 +97,17 @@ def render(w, h, f, c):
                 f.light,
             )
         )
-    colors = pigments(code, spec.inks)
+    hd = c["hd"] and spec.group[0] == "Anime"
+    colors = pigments(code, spec.inks, hd)
     ramp = spec.density
     rows = []
     effect = c["effects"] and c["theme_effects"].get(spec.key, True)
+    if spec.group[0] == "Anime":
+        if hd:
+            from .blocks import render_blocks
+
+            return render_blocks(w, h, f, c, spec, colors, effect)
+        return portrait(w, h, f, c, spec, colors, effect)
     glitch = spec.effect == "offset" and (
         f.surge > 0.21 or spec.effect == "offset" and f.time and f.time % 5.3 < 0.32
     )

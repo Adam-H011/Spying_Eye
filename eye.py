@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spying Eye 2.2 • terminal eyes for Fastfetch."""
+"""Spying Eye 2.3 • terminal eyes for Fastfetch."""
 
 import argparse
 import json
@@ -250,7 +250,7 @@ def setup(remove=False):
 
 
 def doctor(c, issues):
-    print("Spying Eye 2.2 · diagnostics")
+    print("Spying Eye 2.3 · diagnostics")
     print(status(c))
     print(
         "Terminal",
@@ -310,7 +310,14 @@ def main():
     parser.add_argument("--list-themes", action="store_true")
     parser.add_argument("--reduced-motion", action="store_true")
     parser.add_argument("--large", action="store_true")
-    parser.add_argument("--version", action="version", version="Spying Eye 2.2.0")
+    detail = parser.add_mutually_exclusive_group()
+    detail.add_argument(
+        "--hd", action="store_true", help="Use Unicode quadrants for anime themes"
+    )
+    detail.add_argument(
+        "--ascii", action="store_true", help="Use the transparent ASCII renderer"
+    )
+    parser.add_argument("--version", action="version", version="Spying Eye 2.3.0")
     group = parser.add_mutually_exclusive_group()
     for key in ("preview", "shell", "static", "export", "uninstall", "panel", "run"):
         group.add_argument(
@@ -328,6 +335,8 @@ def main():
     if args.uninstall or args.action == "uninstall":
         return setup(True)
     c, issues = read(ROOT)
+    if args.hd or args.ascii:
+        c["hd"] = args.hd
     pulse_config = False
     if args.action == "pulse":
         if args.name in ("on", "off"):
@@ -435,7 +444,7 @@ def main():
             and not os.getenv("TMUX")
             and shutil.which("tmux")
             and os.get_terminal_size().lines >= 8
-            and split(code, c["theme"], args.large, args.reduced_motion) == 0
+            and split(code, c["theme"], args.large, args.reduced_motion, c["hd"]) == 0
         ):
             return
         if args.shell:

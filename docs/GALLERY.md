@@ -1,14 +1,18 @@
 # Spying Eye · Theme gallery
 
-These are fixed, centered frames from the same renderer that draws in the terminal. The dark canvas belongs to the gallery. The app sets foreground colors only.
+These are fixed, centered frames from the same renderer that draws in the terminal. The dark canvas belongs to the gallery. The default ASCII mode sets foreground colors only. The optional HD mode uses two colors per cell inside the eye.
 
 ![Compact 35 by 11 comparison](gallery.png)
 
 [Watch Kokushibo, Rebecca, David, Gojo, Sharingan and Lucy respond to a synthetic beat](pulse.webm). The stills below and above show their resting shapes.
 
+[Compact HD gallery](hd.png) · [Large HD gallery](hd-large.png)
+
+![David in ASCII and HD during a brief cyberpsychosis glitch](david.gif)
+
 ## Try each eye
 
-Use the installed command below or replace `spying-eye` with `python3 eye.py`. Append `--large` for a 69×21 preview. Full size needs a wide terminal. Press Q after each preview.
+Use the installed command below or replace `spying-eye` with `python3 eye.py`. Add `--hd` for anime themes in a true-color terminal with Unicode quadrant blocks. Append `--large` for a 69×21 preview. Full size needs a wide terminal. Press Q after each preview.
 
 | Collection | Eye | Detail | Preview |
 | --- | --- | --- | --- |
@@ -29,7 +33,7 @@ Use the installed command below or replace `spying-eye` with `python3 eye.py`. A
 | Anime / Demon Slayer | Kokushibo | Golden rank seal and crimson spokes | `spying-eye preview --theme kokushibo` |
 | Anime / Cyberpunk: Edgerunners | Rebecca | Lime crescent and plum core | `spying-eye preview --theme rebecca` |
 | Anime / Cyberpunk: Edgerunners | Lucy | Rose glass and a mint crescent | `spying-eye preview --theme lucy` |
-| Anime / Cyberpunk: Edgerunners | David Martinez | Pale iris with chromatic echoes | `spying-eye preview --theme david` |
+| Anime / Cyberpunk: Edgerunners | David Martinez | Brown iris with brief green afterimages | `spying-eye preview --theme david` |
 | Anime / Cyberpunk: Edgerunners | Faraday | One narrow segmented optic | `spying-eye preview --theme faraday` |
 | Anime / Cyberpunk: Edgerunners | Adam Smasher | Twin emitters in a recessed visor | `spying-eye preview --theme adam-smasher` |
 | Anime / Jujutsu Kaisen | Gojo · Six Eyes | Ice fractures and sky reflections | `spying-eye preview --theme six-eyes` |
@@ -57,7 +61,7 @@ Use the installed command below or replace `spying-eye` with `python3 eye.py`. A
 
 At 35×11 a curved stroke can fall between rows. The tomoe use multiple samples per cell in Auto and High quality. The lavender ripple pattern increases spacing at small sizes. Zoom in on the large gallery to compare the hooks, ring contours and pale iris. The compact versions can lose detail as the iris turns or approaches the lid.
 
-The character studies are unofficial ASCII interpretations. Kokushibo uses the middle eye and a simplified stroke pattern for the rank inscription. At 35×11 individual strokes can merge. Faraday shows a single narrow optic. His rotating segments and the twin targeting lights on Adam Smasher's visor are stylized. David's color echoes represent an activated state. Rebecca's plum center, lime crescent and red surround follow the supplied close-up. Try 69×21 or larger for fine details.
+The character studies are unofficial terminal interpretations. Kokushibo uses the middle eye and a simplified stroke pattern for the rank inscription. At 35×11 individual strokes can merge. Faraday shows a single narrow optic. His rotating segments and the twin targeting lights on Adam Smasher's visor are stylized. David’s normal gaze briefly opens into a pale stare with a pinprick pupil and green afterimages. Disable Current theme FX to keep the normal gaze. Rebecca's plum center, lime crescent and red surround follow the supplied close-up. Try 69×21 or larger for fine details.
 
 The original motifs also remain available. The comma count, concentric lines and pale iris were compared with illustrations including the [three-tomoe](https://commons.wikimedia.org/wiki/File:Sharingan_triple.svg), [Rinnegan](https://commons.wikimedia.org/wiki/File:Rinnegan.svg) and [Byakugan](https://commons.wikimedia.org/wiki/File:Byakugan.svg) community diagrams. Community diagrams are secondary references. The motion, timing, veins, shimmer and palette adjustments are artistic choices for the terminal. Exact character likeness and production color values have not been verified.
 
@@ -77,9 +81,18 @@ def orbit(r, a, x, y, n, f, s):
     ray = cos(14 * (a - f.rotation) + 6 * r)
     return (2 if r < 0.6 else 1), 0.72 + 0.23 * ray
 
+
 # Entry in registry.populate()
-Theme("orbit", "Orbit", ("Classic",), "Spiral fibres", "48e3b6",
-      p.orbit, lid="round", rotation=0.14),
+Theme(
+    "orbit",
+    "Orbit",
+    ("Classic",),
+    "Spiral fibres",
+    "48e3b6",
+    p.orbit,
+    lid="round",
+    rotation=0.14,
+)
 ```
 
 Return a pigment index and brightness from 0 to 1. Pigments 0–7 are shadow, base, pale tint, white, ink, steel, red and cyan. Adjust the density ramp, aperture, radius, blink time, pupil, tracking, drift and shutter via the Theme fields. Set an effect name to receive elapsed effect time in `f.time`. Use `f.rotation` for rotation so its switch works independently. The optional finishing pass can change glyph direction and brightness. Settings are data only and never load user scripts.

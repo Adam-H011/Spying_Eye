@@ -1,6 +1,6 @@
 # Spying Eye
 
-**2.3.0 · David Martinez and HD anime eyes**
+**2.4.0 · Signed updates**
 
 **[Linux x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Linux-x64)** · **[Windows x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Windows-x64.exe)** · **[Python](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/spying-eye.pyz)**
 
@@ -24,7 +24,7 @@ ASCII is the default. **Performance → Anime HD blocks** adds finer detail to a
 
 [Watch with sound](docs/pulse.webm) · [Setup, controls, privacy and benchmarks](docs/PULSE.md)
 
-Spying Eye reacts to system playback on all 38 eyes. **Pulse is on by default.** It processes playback locally in memory. Use `spying-eye pulse off` to disable it permanently or `spying-eye pulse config` to adjust the response. Reduced motion disables capture. Download the latest build above and run it to install or update.
+Spying Eye reacts to system playback on all 38 eyes. **Pulse is on by default.** It processes playback locally in memory. Use `spying-eye pulse off` to disable it permanently or `spying-eye pulse config` to adjust the response. Reduced motion disables capture. Use `spying-eye update` for future upgrades.
 
 ## Try from source
 
@@ -122,7 +122,30 @@ Local reactions are off by default. On Linux the live view can read CPU, availab
 
 ## Updates and removal
 
-Run the **new** download and save again. This replaces the existing managed block. Reopen the terminal. Keep the Python interpreter used for a Python install available. On Windows keep the extracted portable runtime until after uninstalling.
+Once installed, run **`spying-eye update`**. Launch Spying Eye again to use the new version. No uninstall or administrator permissions are needed.
+
+**Coming from 2.3.0 or earlier?** Those versions do not have the update command. Download the first signed updater-enabled release (2.4.0 or newer) in your existing format. Run one command below from the download directory, then reopen your terminal once. This replaces the managed hook while preserving your settings.
+
+| Download | One-time migration |
+| --- | --- |
+| Linux x64 | `chmod +x Spying-Eye-Linux-x64 && ./Spying-Eye-Linux-x64 install` |
+| Windows x64 | `.\Spying-Eye-Windows-x64.exe install` |
+| Python | `python3 spying-eye.pyz install` |
+
+| Command | Result |
+| --- | --- |
+| `spying-eye --version` | Print the active version |
+| `spying-eye update --check` | Check for a stable upgrade without installing |
+| `spying-eye update` | Verify and install an available upgrade |
+| `spying-eye update --auto` | Enable unattended installation during daily checks |
+| `spying-eye update --no-auto` | Return to notifications only |
+| `spying-eye update --rollback` | Restore the previous executable offline and turn off automatic installation |
+
+By default, the first interactive launch after 24 hours starts a short-lived check of GitHub Releases. It never waits for the network. There is no service running between launches. A new version produces one notice on a subsequent interactive launch. Offline checks fail quietly. Use `--check` for immediate diagnostics. Only stable releases are supported.
+
+The installer keeps the original launcher and the previous executable under the settings directory. Verified updates switch a local activation record, leaving your shell profile, colors, theme, Pulse and Fastfetch preferences alone. Existing sessions continue running their current version. Rollback changes the executable only. Keep the Python interpreter available for a Python installation. For package-managed copies, use your package manager.
+
+Updates require a signed checksum list and a matching SHA-256 digest. The initial download establishes trust. Use official release assets from this repository. Builds without a pinned verification key reject upgrades. See [release signing](docs/UPDATES.md).
 
 Run `spying-eye uninstall` and open a fresh terminal to restore normal Fastfetch. This keeps preferences, backups and installed copies under the settings directory. Bash uses `~/.bashrc`, Zsh uses `.zshrc` under `ZDOTDIR` or home, and Fish uses its `conf.d/spying-eye.fish`. Windows targets the current user's all-hosts PowerShell profile, preferring pwsh.
 

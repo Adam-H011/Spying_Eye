@@ -18,6 +18,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - run: python tools/release.py pin
+        env:
+          UPDATE_RSA_MODULUS: ${{ vars.UPDATE_RSA_MODULUS }}
       - run: python -m unittest -v
       - run: python -m spying_eye.bundle
       - run: python dist/spying-eye.pyz themes
@@ -37,7 +40,31 @@ jobs:
           "dist/${{ matrix.asset }}" --color crimson --export
           "dist/${{ matrix.asset }}" --theme david --hd --export
           "dist/${{ matrix.asset }}" --help
+          test "$("dist/${{ matrix.asset }}" --version | tr -d '\r')" = "$(python dist/spying-eye.pyz --version | tr -d '\r')"
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          path: assets
+          merge-multiple: true
+      - run: python3 tools/release.py pin
+        env:
+          UPDATE_RSA_MODULUS: ${{ vars.UPDATE_RSA_MODULUS }}
+      - run: python3 tools/release.py sign
+        env:
+          UPDATE_RSA_PRIVATE_KEY: ${{ secrets.UPDATE_RSA_PRIVATE_KEY }}
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes assets/*
+        env:
+          GH_TOKEN: ${{ github.token }}

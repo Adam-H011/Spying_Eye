@@ -58,14 +58,21 @@ with tempfile.TemporaryDirectory() as tmp:
             data += read(2)
             assert b"MY_FORMAT" in data, data[-400:]
             assert b"REAL_PROMPT" in data
-            child = str(pid)
-            for k in range(7):
-                args = Path("/proc/" + child + "/cmdline").read_bytes().split(b"\0")
-                if b"-L" in args:
-                    break
-                child = (
-                    Path(f"/proc/{child}/task/{child}/children").read_text().split()[0]
-                )
+            # The optional update worker can be a sibling of tmux.
+            pending = [str(pid)]
+            while pending:
+                child = pending.pop()
+                try:
+                    args = Path(f"/proc/{child}/cmdline").read_bytes().split(b"\0")
+                    if b"-L" in args and Path(os.fsdecode(args[0])).name == "tmux":
+                        break
+                    pending.extend(
+                        Path(f"/proc/{child}/task/{child}/children").read_text().split()
+                    )
+                except FileNotFoundError:
+                    continue
+            else:
+                raise AssertionError("tmux client not found")
             name = args[args.index(b"-L") + 1].decode()
 
             def tm(*args):

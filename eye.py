@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spying Eye 2.3 • terminal eyes for Fastfetch."""
+"""Spying Eye 2.4 • terminal eyes for Fastfetch."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ import signal
 import sys
 from pathlib import Path
 
+from spying_eye import VERSION, update
 from spying_eye.bundle import portable
 from spying_eye.colors import PRESETS, parse_color
 from spying_eye.config import ROOT, default_color, defaults, read, save
@@ -239,7 +240,13 @@ def setup(remove=False):
             replace_file(backup, before, 0o600)
     if (path.read_bytes() if path.exists() else b"") != before:
         raise RuntimeError("Your shell profile changed during installation. Run again.")
-    record = {"shell": shell, "profile": str(path), "block": block, "created": created}
+    record = {
+        "launcher": target.name,
+        "shell": shell,
+        "profile": str(path),
+        "block": block,
+        "created": created,
+    }
     replace_file(path, bom + updated.encode("utf8"), mode)
     try:
         replace_file(manifest, json.dumps(record).encode("utf8"), 0o600)
@@ -250,7 +257,7 @@ def setup(remove=False):
 
 
 def doctor(c, issues):
-    print("Spying Eye 2.3 · diagnostics")
+    print(f"Spying Eye {VERSION} · diagnostics")
     print(status(c))
     print(
         "Terminal",
@@ -284,7 +291,46 @@ def doctor(c, issues):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:] == ["--probe-version"]:
+        print(f"Spying Eye {VERSION}")
+        return
+    if sys.argv[1:2] == ["update"]:
+        cli = argparse.ArgumentParser(prog="spying-eye update")
+        group = cli.add_mutually_exclusive_group()
+        for flag, description in {
+            "check": "Check for a stable release without installing",
+            "auto": "Enable unattended installs on daily checks",
+            "no-auto": "Keep daily checks but disable unattended installs",
+            "rollback": "Restore the previous install and disable unattended installs",
+            "worker": argparse.SUPPRESS,
+        }.items():
+            group.add_argument(
+                "--" + flag,
+                dest="mode",
+                action="store_const",
+                const=flag,
+                help=description,
+            )
+        return update.dispatch(ROOT, cli.parse_args(sys.argv[2:]).mode or "install")
+    update.dispatch(
+        ROOT,
+        notify=sys.stderr.isatty()
+        and not any(
+            arg in sys.argv
+            for arg in (
+                "--panel",
+                "--export",
+                "--version",
+                "--uninstall",
+                "uninstall",
+                "--help",
+                "-h",
+            )
+        ),
+    )
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog="Run spying-eye update --help for update options."
+    )
     parser.add_argument(
         "action",
         nargs="?",
@@ -317,7 +363,7 @@ def main():
     detail.add_argument(
         "--ascii", action="store_true", help="Use the transparent ASCII renderer"
     )
-    parser.add_argument("--version", action="version", version="Spying Eye 2.3.0")
+    parser.add_argument("--version", action="version", version=f"Spying Eye {VERSION}")
     group = parser.add_mutually_exclusive_group()
     for key in ("preview", "shell", "static", "export", "uninstall", "panel", "run"):
         group.add_argument(
@@ -414,6 +460,15 @@ def main():
     )
     if not interactive and (configure or args.action == "install"):
         parser.error("Open an interactive terminal")
+    if (
+        installing
+        and args.action == "install"
+        and (ROOT / "installation.json").exists()
+        and not (args.color or selected)
+    ):
+        # Bootstrap an older managed hook without entering the selector or
+        # rewriting any preferences. Normal updates never touch the profile.
+        return setup()
     if installing:
         record = ROOT / "installation.json"
         path = (

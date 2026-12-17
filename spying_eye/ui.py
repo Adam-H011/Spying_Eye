@@ -5,6 +5,7 @@ import re
 import time
 from copy import deepcopy
 
+from . import VERSION
 from .colors import PRESETS, parse_color
 from .config import FLAGS, default_color, defaults
 from .motion import Motion
@@ -245,7 +246,7 @@ def selector(settings, install=False, pulse_config=False):
                     accent
                     + "SPYING EYE   /   "
                     + RESET
-                    + ("  >  ".join(path) or "Anime Eyes   2.3"),
+                    + ("  >  ".join(path) or f"Anime Eyes   {VERSION}"),
                 )
                 center = start + max(0, (free - width) // 2)
                 for i, row in enumerate(rows):

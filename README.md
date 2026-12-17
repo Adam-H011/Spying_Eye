@@ -1,6 +1,6 @@
 # Spying Eye
 
-**2.0.0 · The Living Eye**
+**2.1.0 · Pulse Mode**
 
 **[Linux x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Linux-x64)** · **[Windows x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Windows-x64.exe)** · **[Python](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/spying-eye.pyz)**
 
@@ -10,11 +10,11 @@ Move the mouse to look around. Click to blink. On Linux with tmux, type in the s
 
 [All 13 themes](docs/GALLERY.md) · [Large renders](docs/detail.png) · [Measurements and compatibility](docs/VALIDATION.md)
 
-## Pulse Mode on main
+## Pulse Mode
 
 [Watch with sound](docs/pulse.webm) · [Setup, controls, privacy and benchmarks](docs/PULSE.md)
 
-The development version reacts to system playback on all 13 eyes. **Pulse is on by default.** It processes playback locally in memory. Use `spying-eye pulse off` to disable it permanently or `spying-eye pulse config` to adjust the response. Reduced motion disables capture. The current v2.0.0 release downloads above predate Pulse. Use the source instructions below to try it.
+Spying Eye reacts to system playback on all 13 eyes. **Pulse is on by default.** It processes playback locally in memory. Use `spying-eye pulse off` to disable it permanently or `spying-eye pulse config` to adjust the response. Reduced motion disables capture. Download the latest build above and run it to install or update.
 
 ## Try from source
 

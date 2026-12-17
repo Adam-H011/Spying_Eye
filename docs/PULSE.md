@@ -6,7 +6,7 @@ Pulse is enabled by default on this branch, including upgrades where settings ha
 
 ## Install or update
 
-Extract the source from main and run `python3 eye.py`, or run `python3 spying-eye.pyz` from the matching build. Save with S and open a new terminal. Existing v2.0.0 release downloads predate Pulse. Use `fastfetch` with tmux on Linux for a live panel above your shell. Standalone preview works without installing. Static output never starts playback analysis.
+Run the [latest executable](https://github.com/Adam-H011/Spying_Eye/releases/latest), extract the source and run `python3 eye.py`, or run `python3 spying-eye.pyz` from the matching build. Save with S and open a new terminal. Pulse Mode requires version 2.1.0 or later. Use `fastfetch` with tmux on Linux for a live panel above your shell. Standalone preview works without installing. Static output never starts playback analysis.
 
 ```sh
 spying-eye pulse status

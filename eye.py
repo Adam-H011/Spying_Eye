@@ -310,7 +310,7 @@ def main():
     parser.add_argument("--list-themes", action="store_true")
     parser.add_argument("--reduced-motion", action="store_true")
     parser.add_argument("--large", action="store_true")
-    parser.add_argument("--version", action="version", version="Spying Eye 2.0.0")
+    parser.add_argument("--version", action="version", version="Spying Eye 2.1.0")
     group = parser.add_mutually_exclusive_group()
     for key in ("preview", "shell", "static", "export", "uninstall", "panel", "run"):
         group.add_argument(

@@ -95,17 +95,18 @@ def render(w, h, f, c):
         f.surge > 0.21 or spec.effect == "offset" and f.time and f.time % 5.3 < 0.32
     )
     # Supersample the narrow ink strokes where the character grid would alias.
-    aa = spec.marks and c["quality"] != "eco"
-    px = 1 / (0.96 * w * spec.radius)
+    aa = (spec.marks or spec.fine_ink) and c["quality"] != "eco"
+    px = 1 / (0.96 * w * spec.radius * f.scale)
+    py = px * c["aspect"] / 2
     offsets = (
         (0, 0),
-        (0.56 * px, 1.15 * px),
-        (-0.56 * px, -1.15 * px),
-        (0.56 * px, -1.15 * px),
-        (-0.56 * px, 1.15 * px),
+        (0.56 * px, 1.15 * py),
+        (-0.56 * px, -1.15 * py),
+        (0.56 * px, -1.15 * py),
+        (-0.56 * px, 1.15 * py),
     )
     if c["quality"] == "high":
-        offsets += ((-0.78 * px, 0), (0.78 * px, 0), (0, -1.55 * px), (0, 1.55 * px))
+        offsets += ((-0.78 * px, 0), (0.78 * px, 0), (0, -1.55 * py), (0, 1.55 * py))
     for i, line in enumerate(mesh(w, h, c["aspect"], spec.lid)):
         prev = None
         row = []

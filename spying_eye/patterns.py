@@ -103,6 +103,27 @@ def rings(r, a, x, y, n, f, s):
     return 1, 0.8 + 0.12 * band + 0.08 * n
 
 
+def dark_star(r, a, x, y, n, f, s):
+    """Fold the iris into six sectors and taper each ray from the pupil."""
+    if r > 1:
+        return 3, 0.57 + 0.28 * n
+    if r > 0.94:
+        return 0, 0.82
+    angle = (a + pi / 2 + pi / 6) % (pi / 3) - pi / 6
+    along = r * cos(angle)
+    side = abs(r * sin(angle))
+    width = s.pupil * (0.78 + 0.22 * f.pupil) * max(0, 1 - along / 0.94) ** 1.05
+    if side < width or r < s.pupil * f.pupil * 0.72:
+        return 4, 1
+    if (x + 0.43 + f.shine) ** 2 + (y + 0.39) ** 2 < 0.014:
+        return 3, 1
+    rim = exp(-17 * (side - width))
+    glint = (0.5 + 0.5 * cos(32 * a + 6 * r + f.time)) ** 5
+    return (
+        2 if rim > 0.31 else 1
+    ), 0.94 - 0.37 * r + 0.29 * rim + 0.22 * glint + 0.08 * n
+
+
 def vessels(x, y):
     edge = abs(x)
     return edge > 1 and abs(sin(9 * y + 1.7 * edge + sin(13 * edge) * 0.6)) < 0.17

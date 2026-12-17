@@ -25,6 +25,7 @@ Use the installed command below or replace `spying-eye` with `python3 eye.py`. A
 | Anime / Naruto | Rinnegan | Concentric ripples in lavender | `spying-eye preview --theme rinnegan` |
 | Anime / Naruto | Byakugan | Pale pupil-less iris and veins | `spying-eye preview --theme byakugan` |
 | Anime / Tokyo Ghoul | Kakugan | Crimson filaments in a dark sclera | `spying-eye preview --theme kakugan` |
+| Anime / Star Eyes | Dark Star | Original six-ray silhouette with violet highlights | `spying-eye preview --theme dark-star` |
 
 ## Fine detail
 

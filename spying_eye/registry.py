@@ -27,6 +27,7 @@ class Theme:
     highlight: bool = True
     dark: bool = False
     finish: Callable = None
+    fine_ink: bool = False
 
     @property
     def capabilities(self):
@@ -215,6 +216,21 @@ def populate():
             0.44,
             dark=True,
             effect="veins",
+        ),
+        Theme(
+            "dark-star",
+            "Dark Star",
+            ("Anime", "Star Eyes"),
+            "Six dark rays with a violet corona",
+            "b28aff",
+            p.dark_star,
+            "round",
+            0.50,
+            0.54,
+            pupil=0.265,
+            fine_ink=True,
+            highlight=False,
+            effect="sparkle",
         ),
     ]:
         register(replace(item, finish=p.finish))

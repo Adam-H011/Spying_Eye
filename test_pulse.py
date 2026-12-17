@@ -124,3 +124,14 @@ class Pulse(unittest.TestCase):
             ),
         ):
             self.assertEqual(select_output(defaults()), "sink.monitor")
+
+
+class StarGeometry(unittest.TestCase):
+    def test_six_rays_and_gaps(self):
+        spec = THEMES["dark-star"]
+        for i in range(12):
+            a = math.pi / 2 + i * math.pi / 6
+            ink, _ = spec.painter(
+                0.56, a, 0.56 * math.cos(a), 0.56 * math.sin(a), 0.5, Frame(), spec
+            )
+            self.assertEqual(ink == 4, i % 2 == 0)

@@ -40,6 +40,8 @@ class Reaction:
             key, 1
         )
         pulse = power * min(1, 0.55 * vol + 0.6 * drive + 0.25 * high)
+        if key == "dark-star":
+            pulse = min(1, 0.42 * vol + 0.35 * beat + 0.78 * high)
         radius = {
             "rinnegan": 0.19,
             "void": 0.14,

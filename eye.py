@@ -396,6 +396,9 @@ def main():
     if (args.no_pulse or args.pulse) and not (args.preview or args.action == "preview"):
         parser.error("Use --pulse or --no-pulse with preview, or pulse on/off to save")
     if args.list_themes or args.action == "themes":
+        # Windows pipes may default to a code page without all theme names.
+        if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
         for t in THEMES.values():
             print(f"{t.key:16}  {' / '.join(t.group)}  ·  {t.name}  ·  {t.description}")
         return

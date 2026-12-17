@@ -115,7 +115,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
     test(sys.argv[1:], True)
     test(["bash", "-i"], False)
-    subprocess.run(sys.argv[1:] + ["theme", "david", "--hd"], check=True)
+    subprocess.run(
+        sys.argv[1:] + ["theme", "david", "--hd", "--layout", "dual"], check=True
+    )
     with profile.open("a") as f:
         f.write("fastfetch\n")
     test(["bash", "-i"], False, david=True)

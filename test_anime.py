@@ -29,7 +29,7 @@ def pigment(key, radius, angle, rotation=0):
 class Anime(unittest.TestCase):
     def test_registry_and_menu(self):
         entries = list(collection())
-        self.assertEqual(len(entries), 24)
+        self.assertEqual(len(entries), 29)
         self.assertTrue(all(t.key in THEMES for t in entries))
         keys = [
             key

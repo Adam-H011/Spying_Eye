@@ -109,7 +109,7 @@ def choose(info, n):
     return [info[i] for i in sorted(sorted(range(len(info)), key=rank)[:n])]
 
 
-def split(code, theme="observer", large=False, reduced=False, hd=False):
+def split(code, theme="observer", large=False, reduced=False, hd=False, view=None):
     import secrets
 
     shell = os.getenv("SHELL") or "/bin/sh"
@@ -119,6 +119,19 @@ def split(code, theme="observer", large=False, reduced=False, hd=False):
     if not getattr(sys, "frozen", False):
         cmd.append(str(Path(sys.argv[0]).resolve()))
     height = min(18, max(4, os.get_terminal_size().lines * 2 // 5))
+    flags = []
+    if view and view["layout"] != "single":
+        from .layouts import six
+
+        if six(view):
+            height = min(32, max(height, os.get_terminal_size().lines - 9))
+        for k in ("layout", "left", "right", "left_color", "right_color", "spacing"):
+            if view[k]:
+                flags += ["--" + k.replace("_", "-"), str(view[k])]
+        if not view["sync_blink"]:
+            flags.append("--independent-blinks")
+        if not view["sync_pulse"]:
+            flags.append("--stagger-pulse")
     args = [
         "tmux",
         "-L",
@@ -165,6 +178,7 @@ def split(code, theme="observer", large=False, reduced=False, hd=False):
         code,
         *(["--large"] if large else []),
         "--hd" if hd else "--ascii",
+        *flags,
         *(["--reduced-motion"] if reduced else []),
     ]
     for key in ["MouseDown1Pane", "DoubleClick1Pane", "TripleClick1Pane"]:

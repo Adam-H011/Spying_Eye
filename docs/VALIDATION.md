@@ -1,4 +1,26 @@
-# Spying Eye 2.3 · Validation
+# Spying Eye 2.5 · Validation
+
+On Fedora x86-64, 54 unit and integration tests passed. Disposable profiles exercised installation, updates, rollback and removal. The Bash test uses an isolated signing key, simulated downloads and a real controlling terminal. Further pseudo-terminal checks exercised all 43 themes in dual HD, resize, click, keyboard controls, restoration and typing in tmux. Windows desktop and non-x64 hardware still require testing.
+
+## Multi-eye benchmark
+
+Run `python3 tools/layout_bench.py dist/spying-eye.pyz`. Each case runs in its own Python process for 45 moving frames with synthetic Pulse envelopes. Single uses 35×11, pairs 73×11 and six eyes 73×27. The asymmetric pair is Sharingan and Rinnegan. Other cases use Kokushibo. CPU and changed-row output are normalized to 30 FPS. Peak RSS includes Python. The results exclude capture, FFT, terminal rendering, cursor commands and tmux. Startup averages five cold-process `--version` calls with warm filesystem caches. The released v2.3 bundle averaged 66.3 ms and the development v2.5 bundle averaged 71.5 ms. These short runs measure one machine.
+
+| Version and layout | Mean frame ms | CPU % of one core at 30 FPS | Peak MiB | KiB/s |
+| --- | ---: | ---: | ---: | ---: |
+| 2.3 single ASCII | 0.72 | 2.2 | 18.1 | 93.7 |
+| 2.3 single HD | 1.97 | 5.9 | 19.8 | 213.7 |
+| 2.5 single ASCII | 0.86 | 2.6 | 18.6 | 88.4 |
+| 2.5 single HD | 2.17 | 6.5 | 20.4 | 208.7 |
+| 2.5 dual ASCII | 1.81 | 5.4 | 18.7 | 174.9 |
+| 2.5 dual HD | 4.25 | 12.7 | 21.5 | 422.4 |
+| 2.5 asymmetric ASCII | 1.63 | 4.9 | 18.6 | 195.7 |
+| 2.5 asymmetric HD | 3.34 | 10.0 | 19.8 | 398.3 |
+| 2.5 six ASCII | 3.16 | 9.5 | 18.7 | 351.6 |
+| 2.5 six HD | 8.24 | 24.7 | 25.2 | 866.6 |
+
+## Historical v2.3 baseline
+
 
 The Anime Expansion adds 24 procedural themes for a total of 38. The 38-test suite includes geometry checks for the eight Mangekyō masks under rotation, two sets of three tomoe, Hoshino star polarity, Rebecca's palette and the Edgerunners menu. The renderer and Pulse tests iterate across the registry. Tests cover David’s transition timing, blink, recovery, effect controls and HD output dimensions. Likeness still requires visual inspection.
 

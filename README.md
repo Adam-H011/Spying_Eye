@@ -1,6 +1,6 @@
 # Spying Eye
 
-**2.4.0 · Signed updates**
+**2.5.0 · Multi-eye layouts and Upper Moons**
 
 **[Linux x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Linux-x64)** · **[Windows x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Windows-x64.exe)** · **[Python](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/spying-eye.pyz)**
 
@@ -8,7 +8,44 @@ Move the mouse to look around. Click to blink. On Linux with tmux, type in the s
 
 ![Six eyes following a simulated pointer and blinking, drawn with the actual renderer](preview.gif)
 
-[All 38 themes](docs/GALLERY.md) · [Large ASCII renders](docs/detail.png) · [HD gallery](docs/hd-large.png) · [Measurements and compatibility](docs/VALIDATION.md)
+[All 43 themes](docs/GALLERY.md) · [Large ASCII renders](docs/detail.png) · [HD gallery](docs/hd-large.png) · [Measurements and compatibility](docs/VALIDATION.md)
+
+## Quick install
+
+**Linux** needs Bash, curl, OpenSSL and sha256sum. The installer uses the x64 build on glibc x86-64 hosts and the Python bundle on other architectures. Python 3.9+ is required for the bundle.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Adam-H011/Spying_Eye/main/install.sh | bash
+```
+
+**Windows PowerShell** uses the x64 executable or the Python bundle on other architectures. Windows installation is experimental.
+
+```powershell
+irm https://raw.githubusercontent.com/Adam-H011/Spying_Eye/main/install.ps1 | iex
+```
+
+Piping a script runs the current contents of main. To inspect first, [read install.sh](install.sh) or [install.ps1](install.ps1), download that file and run `bash install.sh` or `.\install.ps1` from its directory. Both check the signed checksum list before running an artifact. The bootstrap script itself is your initial trust decision. For unattended setup, use `bash install.sh --non-interactive` or `.\install.ps1 -NonInteractive`. This writes the managed hook using defaults or saved preferences.
+
+Choose a theme, press **S**, open a new terminal and type `fastfetch`. Use `spying-eye update` for upgrades and `spying-eye uninstall` to remove the hook. [Watch a temporary Linux installation](docs/install.gif).
+
+## Eye Layout
+
+![Single, dual, asymmetric and Upper Moon terminal animations](docs/layouts.gif)
+
+Open `spying-eye config` → **Eye Layout**. Press Enter to cycle choices. Press S to save or Q to discard. Single remains the default. Dual uses one theme. Asymmetric lets you choose the two themes and colors separately. Character uses a theme's arrangement, with a pair as the fallback. Kokushibo supports three pairs or a single pair.
+
+```bash
+spying-eye preview --theme observer --layout dual
+spying-eye preview --layout asymmetric --left sharingan --right rinnegan
+spying-eye preview --theme doma --layout dual --hd
+spying-eye preview --theme kokushibo --layout six --large --hd
+spying-eye theme kokushibo --layout six --hd
+spying-eye layout asymmetric --left observer --right cybernetic --left-color 43dbff --right-color ff3344
+spying-eye layout dual --spacing 5 --independent-blinks --stagger-pulse
+spying-eye layout single
+```
+
+Preview leaves preferences untouched. The two synchronization switches are independent. Spacing is 0 for automatic or 1–16 columns. All eyes use one playback stream. Gaze is calculated from each eye's position. Small windows temporarily reduce six eyes to two or one. Allow at least 45×15 cells for the eye area alone, plus space for Fastfetch and the shell. Try a wider terminal and `--large --hd` if the brush strokes merge. [View all six Upper Moons](docs/upper-moons.png) and [watch their layout demo](docs/layouts.gif).
 
 ## David Martinez
 
@@ -18,13 +55,13 @@ The brown eye follows your pointer. About six seconds in, the lid opens wide, th
 
 Try `spying-eye preview --theme david --hd --large`. Save with `spying-eye theme david --hd` and run `fastfetch`. Use `spying-eye theme david --ascii` to return to text.
 
-ASCII is the default. **Performance → Anime HD blocks** adds finer detail to all 31 anime eyes. HD needs a UTF-8 terminal, a font with quadrant blocks and true color. It uses foreground and background colors inside the eye and leaves the space around it transparent. Classic and Sci-Fi keep their original rendering.
+ASCII is the default. **Performance → Anime HD blocks** adds finer detail to all 36 anime eyes. HD needs a UTF-8 terminal, a font with quadrant blocks and true color. It uses foreground and background colors inside the eye and leaves the space around it transparent. Classic and Sci-Fi keep their original rendering.
 
 ## Pulse Mode
 
 [Watch with sound](docs/pulse.webm) · [Setup, controls, privacy and benchmarks](docs/PULSE.md)
 
-Spying Eye reacts to system playback on all 38 eyes. **Pulse is on by default.** It processes playback locally in memory. Use `spying-eye pulse off` to disable it permanently or `spying-eye pulse config` to adjust the response. Reduced motion disables capture. Use `spying-eye update` for future upgrades.
+Spying Eye reacts to system playback on all 43 eyes. **Pulse is on by default.** It processes playback locally in memory. Use `spying-eye pulse off` to disable it permanently or `spying-eye pulse config` to adjust the response. Reduced motion disables capture. Use `spying-eye update` for future upgrades.
 
 ## Try from source
 
@@ -69,7 +106,7 @@ Without tmux, in an unrelated tmux session, in a short terminal or on native Win
 - **Sci-Fi** includes Cybernetic's mechanical shutter, Glitch's brief color offsets and Retro's green scanlines.
 - **Naruto** includes the three Sharingan stages, six Mangekyō designs, two Eternal variants, Rinnegan, Sasuke's six-tomoe variant, Kurama and Byakugan.
 - **Cyberpunk: Edgerunners** includes Rebecca, Lucy, David Martinez, Faraday and Adam Smasher.
-- **Demon Slayer, Jujutsu Kaisen, Code Geass and Tokyo Ghoul** include Kokushibo, Gojo, Lelouch, Kaneki and the original Kakugan.
+- **Demon Slayer, Jujutsu Kaisen, Code Geass and Tokyo Ghoul** include Kokushibo, Dōma, Akaza, Hantengu, Gyutaro, Daki, Gojo, Lelouch, Kaneki and the original Kakugan.
 - **Oshi no Ko** includes Ai, Aqua and Ruby, plus dark variants for Aqua and Ruby. The original Dark Star remains under Star Eyes.
 
 Try `spying-eye preview --theme kokushibo --large` to see finer markings or `spying-eye theme rebecca` to save Rebecca. [Watch six eyes respond to a synthetic beat](docs/pulse.webm).
@@ -107,6 +144,10 @@ Settings live in `$XDG_CONFIG_HOME/spying-eye/settings.json` (normally `~/.confi
 {
   "version": 2,
   "theme": "observer",
+  "layout": "asymmetric", "character": "automatic",
+  "left": "observer", "right": "cybernetic",
+  "left_color": "43dbff", "right_color": "ff3344",
+  "spacing": 0, "sync_blink": true, "sync_pulse": true,
   "colors": {"observer": "43dbff"},
   "width": 35, "height": 11, "aspect": 2.0,
   "speed": 1.0, "sensitivity": 1.0, "sleep": 90,
@@ -160,3 +201,7 @@ Run `spying-eye uninstall` and open a fresh terminal to restore normal Fastfetch
 ## Contributing
 
 Start with the [theme guide](docs/GALLERY.md#adding-a-theme) and [validation commands](docs/VALIDATION.md). Include small and large renders, interaction checks and a note on terminal and font. Keep the runtime dependency-free. Contribute original artwork and code, and leave private reference images out of Git and build inputs.
+
+## Rights and distribution
+
+The repository does not specify a software license. Public availability alone does not grant a general license to redistribute the software. Character names and visual motifs belong to their respective owners. Animation timing, cursor tracking and audio reactions are original interpretations. The supplied reference images are excluded. No third-party character license or endorsement has been established. Review rights before redistribution or promotion. See [GitHub’s licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) and the [US Copyright Office’s derivative works guidance](https://www.copyright.gov/circs/circ14.pdf).

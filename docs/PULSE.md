@@ -1,6 +1,6 @@
 # Pulse Mode
 
-[Watch the 12-second demo with sound](pulse.webm) · [All 38 eyes and commands](GALLERY.md)
+[Watch the 12-second demo with sound](pulse.webm) · [All 43 eyes and commands](GALLERY.md)
 
 Pulse is enabled by default on this branch, including upgrades where settings have no `pulse` field. Saving an explicit off preference keeps it off through installation and updates. Reduced motion, zero intensity and a disabled current theme also prevent capture. Resetting all settings intentionally restores defaults.
 

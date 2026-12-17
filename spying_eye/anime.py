@@ -114,35 +114,6 @@ def kurama(r, a, x, y, n, f, s):
     return (8 if r < 0.56 + 0.09 * fire else 1), 0.95 - 0.18 * r + 0.12 * fire
 
 
-def kokushibo(r, a, x, y, n, f, s):
-    # Middle eye. Stroke groups for the upper and lower halves of 壱.
-    if r > 1:
-        ray = abs(sin(15 * a + 0.33 * sin(r * 8 + a * 7)))
-        return (4 if ray < 0.25 else 6), max(0.45, 1.52 - 0.46 * r)
-    if r > 0.92:
-        return 4, 1
-    cross = (
-        abs(y + 0.44) < 0.066 and abs(x) < 0.56 or abs(x) < 0.072 and -0.72 < y < -0.24
-    )
-    bar = abs(y + 0.22) < 0.058 and abs(x) < 0.4
-    crown = abs(y) < 0.052 and abs(x) < 0.66 or 0.54 < abs(x) < 0.67 and 0 < y < 0.21
-    hook = (
-        -0.32 < x < -0.19
-        and 0.16 < y < 0.51
-        or abs(y - 0.51) < 0.072
-        and -0.30 < x < 0.4
-        or 0.30 < x < 0.43
-        and 0.36 < y < 0.53
-        or -0.24 < x < 0.31
-        and abs(y - 0.26 + 0.32 * x) < 0.06
-    )
-    if cross or bar or crown or hook:
-        return 4, 1
-    return (8 if r > 0.73 else 1), 0.94 + 0.09 * sin(
-        18 * a + 3 * r + f.time * 0.6
-    ) + 0.08 * n
-
-
 def rebecca(r, a, x, y, n, f, s):
     if r > 1:
         return 6, 0.78 + 0.17 * n - 0.1 * y
@@ -298,20 +269,9 @@ def collection():
         )
 
     edge = "Cyberpunk: Edgerunners"
-    yield make(
-        "kokushibo",
-        "Kokushibo",
-        "Demon Slayer",
-        "Golden rank seal and crimson spokes",
-        "ffdf32",
-        kokushibo,
-        radius=0.415,
-        lid="round",
-        aperture=0.52,
-        effect="flame",
-        fine_ink=True,
-        inks=("ff8425",),
-    )
+    from .moons import collection as moons
+
+    yield from moons(make)
     yield make(
         "rebecca",
         "Rebecca",

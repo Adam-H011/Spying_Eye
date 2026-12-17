@@ -21,6 +21,13 @@ jobs:
       - run: python tools/release.py pin
         env:
           UPDATE_RSA_MODULUS: ${{ vars.UPDATE_RSA_MODULUS }}
+      - name: Check Linux installer syntax
+        if: runner.os == 'Linux'
+        run: bash -n install.sh
+      - name: Parse PowerShell installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: "[void][scriptblock]::Create((Get-Content ./install.ps1 -Raw))"
       - run: python -m unittest -v
       - run: python -m spying_eye.bundle
       - run: python dist/spying-eye.pyz themes
@@ -39,6 +46,7 @@ jobs:
           mv dist/Spying-Eye* "dist/${{ matrix.asset }}"
           "dist/${{ matrix.asset }}" --color crimson --export
           "dist/${{ matrix.asset }}" --theme david --hd --export
+          "dist/${{ matrix.asset }}" --theme kokushibo --layout six --hd --export
           "dist/${{ matrix.asset }}" --help
           test "$("dist/${{ matrix.asset }}" --version | tr -d '\r')" = "$(python dist/spying-eye.pyz --version | tr -d '\r')"
       - uses: actions/upload-artifact@v6

@@ -9,6 +9,7 @@ from pathlib import Path
 from gallery import Image, ImageDraw, Motion, defaults, draw, font, render, small
 
 from spying_eye.analysis import Analyzer
+from spying_eye.layouts import Scene
 from spying_eye.reactive import Reaction
 
 
@@ -35,6 +36,10 @@ with tempfile.TemporaryDirectory() as folder:
                 i // 100
             ]
             cfg = dict(defaults(), theme=name, hd=True)
+            scene = None
+            if name == "kokushibo":
+                cfg["layout"] = "six"
+                scene = Scene(cfg, 69, 21, t)
             reaction = Reaction()
             motion = Motion(cfg, t - 5.8 if name == "david" else t, seed=21)
         block = array("h", (sound(j / 16000) for j in range(i * 320, i * 320 + 320)))
@@ -42,6 +47,11 @@ with tempfile.TemporaryDirectory() as folder:
         audio = analyzer.feed(block, t)
         motion.pointer(0.45 * math.sin(t * 2), 0.25 * math.cos(t * 2), i % 100 == 76, t)
         f = reaction.apply(motion.sample(t), cfg, audio, t)
+        if scene:
+            scene.pointer(
+                0.35 * math.sin(t * 2), 0.16 * math.cos(t * 2), i % 100 == 76, t
+            )
+            f = scene.sample(t, audio)
         if i % 2:
             continue
         im = Image.new("RGB", (960, 500), "#0b0e17")

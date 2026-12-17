@@ -114,7 +114,14 @@ class Playback:
             self.c["pulse"]
             and not self.c["reduced"]
             and self.c["intensity"]
-            and self.c["pulse_themes"].get(self.c["theme"], True)
+            and any(
+                self.c["pulse_themes"].get(k or self.c["theme"], True)
+                for k in (
+                    (self.c["left"], self.c["right"])
+                    if self.c["layout"] == "asymmetric"
+                    else (self.c["theme"],)
+                )
+            )
         ):
             self.worker = threading.Thread(target=self.run, daemon=True)
             self.worker.start()

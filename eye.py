@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spying Eye 2.4 • terminal eyes for Fastfetch."""
+"""Spying Eye 2.5 • terminal eyes for Fastfetch."""
 
 import argparse
 import json
@@ -21,6 +21,7 @@ from spying_eye.integration import (
     run_external,
     split,
 )
+from spying_eye.layouts import LAYOUTS, bounds
 from spying_eye.motion import Frame
 from spying_eye.observer import eye, palette
 from spying_eye.playback import ERRORS, devices, status
@@ -240,6 +241,17 @@ def setup(remove=False):
             replace_file(backup, before, 0o600)
     if (path.read_bytes() if path.exists() else b"") != before:
         raise RuntimeError("Your shell profile changed during installation. Run again.")
+    # A manual bootstrap can change the launcher name. Carry over only
+    # check preferences, never pointers to another binary format.
+    if existing and existing.get("launcher") and existing["launcher"] != target.name:
+        old_path = ROOT / (Path(existing["launcher"]).name + ".updates.json")
+        new_path = ROOT / (target.name + ".updates.json")
+        if old_path.is_file() and not new_path.exists():
+            old_state = json.loads(old_path.read_bytes())
+            prefs = {
+                k: old_state[k] for k in ("auto", "last", "notified") if k in old_state
+            }
+            replace_file(new_path, json.dumps(prefs).encode(), 0o600)
     record = {
         "launcher": target.name,
         "shell": shell,
@@ -335,6 +347,7 @@ def main():
         "action",
         nargs="?",
         choices=[
+            "layout",
             "pulse",
             "preview",
             "themes",
@@ -355,7 +368,15 @@ def main():
     parser.add_argument("--choose", "--choose-theme", action="store_true")
     parser.add_argument("--list-themes", action="store_true")
     parser.add_argument("--reduced-motion", action="store_true")
+    parser.add_argument("--layout", choices=LAYOUTS)
+    for side in ("left", "right"):
+        parser.add_argument("--" + side, choices=THEMES)
+        parser.add_argument("--" + side + "-color", type=parse_color)
+    parser.add_argument("--spacing", type=int, choices=range(17))
+    parser.add_argument("--independent-blinks", action="store_true")
+    parser.add_argument("--stagger-pulse", action="store_true")
     parser.add_argument("--large", action="store_true")
+    parser.add_argument("--non-interactive", action="store_true")
     detail = parser.add_mutually_exclusive_group()
     detail.add_argument(
         "--hd", action="store_true", help="Use Unicode quadrants for anime themes"
@@ -404,6 +425,22 @@ def main():
         if args.name != "config":
             parser.error("pulse on|off|status|sources|config")
         args.action, args.name, pulse_config = "config", None, True
+    if args.action == "layout":
+        if args.name not in LAYOUTS:
+            parser.error("Choose single, dual, asymmetric, character or six")
+        args.layout, args.name = args.name, None
+    for field in ("layout", "left", "right", "left_color", "right_color", "spacing"):
+        val = getattr(args, field)
+        if val is not None:
+            c[field] = val
+    if args.independent_blinks:
+        c["sync_blink"] = False
+    if args.stagger_pulse:
+        c["sync_pulse"] = False
+    if args.layout == "six":
+        if (args.theme or args.name or "kokushibo") != "kokushibo":
+            parser.error("Six requires kokushibo")
+        c["theme"] = "kokushibo"
     if args.name and args.name not in THEMES:
         parser.error("Unknown theme")
     if args.action == "doctor":
@@ -419,10 +456,12 @@ def main():
         parser.error("Expected a theme ID")
     if selected:
         c["theme"] = selected
+        if c["layout"] == "six" and selected != "kokushibo":
+            c["layout"] = "character"
     if args.color:
         c["colors"][c["theme"]] = args.color
     if (
-        args.action == "theme"
+        args.action in ("theme", "layout")
         or args.theme
         and not any(
             (
@@ -458,6 +497,10 @@ def main():
             args.export,
         )
     )
+    if args.non_interactive:
+        if args.action != "install":
+            parser.error("--non-interactive requires install")
+        return setup()
     if not interactive and (configure or args.action == "install"):
         parser.error("Open an interactive terminal")
     if (
@@ -499,7 +542,8 @@ def main():
             and not os.getenv("TMUX")
             and shutil.which("tmux")
             and os.get_terminal_size().lines >= 8
-            and split(code, c["theme"], args.large, args.reduced_motion, c["hd"]) == 0
+            and split(code, c["theme"], args.large, args.reduced_motion, c["hd"], c)
+            == 0
         ):
             return
         if args.shell:
@@ -510,7 +554,15 @@ def main():
             return 1
         args.static = True
     if args.static or args.export or not interactive:
-        logo = "\n".join(render(c["width"], c["height"], Frame(), c))
+        w, h = c["width"], c["height"]
+        if c["layout"] != "single":
+            size = shutil.get_terminal_size()
+            w, h = bounds(
+                c,
+                400 if args.export else max(1, size.columns - 32),
+                100 if args.export else size.lines,
+            )
+        logo = "\n".join(render(w, h, Frame(), c))
         if args.export:
             ROOT.mkdir(exist_ok=True, parents=True)
             path = ROOT / "eye.txt"
@@ -532,7 +584,8 @@ def main():
         return
     while True:
         native = (
-            c["width"] == 35
+            c["layout"] == "single"
+            and c["width"] == 35
             and c["height"] == 11
             and (not args.panel or os.get_terminal_size().lines >= 11)
         )

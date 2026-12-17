@@ -74,6 +74,10 @@ def observer_inks(code):
 def render(w, h, f, c):
     if w <= 0 or h <= 0:
         return []
+    if c["layout"] != "single":
+        from .layouts import compose
+
+        return compose(w, h, f, c, render)
     spec = THEMES[c["theme"]]
     code = default_color(c)
     if f.accent:

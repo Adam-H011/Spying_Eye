@@ -22,6 +22,8 @@ class Frame:
     accent: float = 0.0
     surge: float = 0.0
     episode: float = 0.0
+    side: str = ""
+    role: str = "rank"
 
 
 def smooth(t):

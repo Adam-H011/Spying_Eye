@@ -68,6 +68,8 @@ class Reaction:
             extra = mid * 0.23 + drive * (
                 0.75 if key in ("cybernetic", "void", "lucy", "david") else 0.1
             )
+        if THEMES[key].group == ("Anime", "Demon Slayer"):
+            pulse *= {"gyutaro": 0.48, "daki": 0.74, "akaza": 0.82}.get(key, 1)
         return replace(
             f,
             pupil=f.pupil * (1 + change * drive * c["dilation"]),

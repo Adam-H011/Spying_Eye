@@ -6,6 +6,7 @@ import time
 from .config import ROOT
 from .config import read as load_settings
 from .integration import LOGO_MARK, choose, logo_layout
+from .layouts import Scene, bounds
 from .motion import Motion
 from .playback import Playback
 from .reactive import Reaction
@@ -36,6 +37,9 @@ class Events:
 
 
 def dimensions(cols, rows, c, layout):
+    if c["layout"] != "single":
+        w, h = bounds(c, max(1, cols - max(22, min(50, cols // 3)) - 4), rows)
+        return 2, max(1, (rows - h) // 2 + 1), w, h
     if layout and layout[0] + 2 <= rows and layout[1] + len(LOGO_MARK) <= cols:
         top, left, count = layout
         return left, top, len(LOGO_MARK), min(count, rows - top + 1)
@@ -86,6 +90,8 @@ def live(info, c, panel=False):
                     deadline = 0
                     rows = max(1, lines - (0 if panel else 2))
                     left, top, w, h = rect = dimensions(cols, rows, c, layout)
+                    if c["layout"] != "single":
+                        motion = Scene(c, w, h, time.monotonic())
                     out = [ESC + "2J"]
                     if layout and layout[:2] == (top, left) and w == len(LOGO_MARK):
                         out.extend(
@@ -108,8 +114,11 @@ def live(info, c, panel=False):
                     if sensor:
                         motion.alert = sensor.sample(now)
                     levels = audio.sample(now)
-                    motion.playing = levels.volume > 0.01
-                    frame = reaction.apply(motion.sample(now), c, levels, now)
+                    if isinstance(motion, Scene):
+                        frame = motion.sample(now, levels)
+                    else:
+                        motion.playing = levels.volume > 0.01
+                        frame = reaction.apply(motion.sample(now), c, levels, now)
                     if frame != previous and cols >= 12 and h >= 3:
                         picture = render(w, h, frame, c)
                         changes = "".join(
@@ -120,7 +129,10 @@ def live(info, c, panel=False):
                         if changes:
                             send(changes)
                         last, previous = picture, frame
-                    deadline = now + (1 / c["fps"] if levels.volume else motion.delay())
+                    delay = 1 / c["fps"] if levels.volume else motion.delay()
+                    if isinstance(motion, Scene):
+                        delay = max(delay, (time.monotonic() - now) * 1.65)
+                    deadline = now + delay
                 timeout = max(0, deadline - time.monotonic())
                 watch = audio.worker and not levels.volume and not audio.stop.is_set()
                 data = read(min(0.032, timeout) if watch else timeout)

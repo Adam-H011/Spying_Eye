@@ -22,7 +22,12 @@ PROFILES = {
     "rebecca": (0.42, 0.56, -0.09, 2.16, -0.16, -0.08),
     "david": (0.225, 0.442, -0.145, 2.30, -0.13, -0.098),
     "faraday": (0.185, 0.265, -0.08, 1.92, -0.11, -0.075),
-    "kokushibo": (0.48, 0.51, -0.11, 1.93, 0.13, 0.005),
+    "doma": (0.333, 0.415, -0.11, 1.9, -0.21, -0.04),
+    "akaza": (0.36, 0.42, 0.14, 1.6, -0.29, -0.05),
+    "hantengu": (0.47, 0.535, -0.04, 2.45, -0.28, -0.08),
+    "gyutaro": (0.19, 0.47, -0.13, 2.16, -0.11, -0.12),
+    "daki": (0.44, 0.48, -0.12, 2.02, -0.26, -0.065),
+    "kokushibo": (0.48, 0.51, -0.11, 1.93, -0.22, 0.005),
     "six-eyes": (0.40, 0.49, -0.12, 2.25, -0.035, -0.105),
     "kaneki": (0.32, 0.41, -0.18, 1.59, -0.24, -0.035),
     "kurama": (0.41, 0.44, -0.17, 1.53, -0.22, -0.065),
@@ -90,7 +95,14 @@ def geometry(w, h, aspect, s, f):
         profile = "almond"
     columns, rows = grid(w, h, aspect, profile)
     unit = 2 / (0.97 * w)
+    if f.side == "left":
+        columns = [
+            (u, mirror[1], up, down)
+            for (u, _, up, down), mirror in zip(columns, reversed(columns))
+        ]
     cy = PROFILES[profile][-1] + 0.58 * f.y
+    if s.key == "hantengu":
+        cy += 0.08 * (f.pupil - 1)
     # Limit the angle of a glance without bending the moving emblem.
     cx = 0.73 * f.x
     if f.episode:

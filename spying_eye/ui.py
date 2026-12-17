@@ -6,8 +6,10 @@ import time
 from copy import deepcopy
 
 from . import VERSION
+from .analysis import Levels
 from .colors import PRESETS, parse_color
 from .config import FLAGS, default_color, defaults
+from .layouts import LAYOUTS, Scene, bounds
 from .motion import Motion
 from .observer import rgb
 from .playback import ERRORS, Playback, devices
@@ -17,6 +19,13 @@ from .render import render
 from .terminal import ESC, RESET, fit, pos, send, terminal
 
 OPTIONS = {
+    "layout": LAYOUTS[:-1],
+    "spacing": [0, 1, 2, 3, 4, 6, 8, 12, 16],
+    "character": ["automatic", "pair"],
+    "left": ["", *THEMES],
+    "right": ["", *THEMES],
+    "left_color": ["", *PRESETS.values()],
+    "right_color": ["", *PRESETS.values()],
     "style": ["subtle", "balanced", "intense"],
     "intensity": list(range(0, 101, 5)),
     "speed": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
@@ -57,7 +66,7 @@ def menu(path, c):
             (name, "open", name)
             for name in dict.fromkeys(
                 [t.group[0] for t in THEMES.values()]
-                + ["Color", "Animation", "Pulse Mode", "Performance"]
+                + ["Color", "Animation", "Pulse Mode", "Performance", "Eye Layout"]
             )
         ] + [
             ("Reset to defaults", "reset", None),
@@ -66,7 +75,32 @@ def menu(path, c):
         ]
     heading = path[-1]
     items = []
-    if heading == "Pulse Mode":
+    if heading == "Eye Layout":
+        keys = ["layout"]
+        if c["layout"] != "single":
+            keys += ["spacing", "sync_blink", "sync_pulse"]
+        if c["layout"] == "asymmetric":
+            keys += ["left", "left_color", "right", "right_color"]
+        if c["layout"] == "character" and c["theme"] == "kokushibo":
+            keys += ["character"]
+        for key in keys:
+            val = c[key]
+            if type(val) == bool:
+                val = "on" if val else "off"
+            label = {
+                "sync_blink": "Sync blinking",
+                "sync_pulse": "Sync Pulse",
+                "character": "Six eyes / pair",
+            }.get(key, key.replace("_", " ").title())
+            items.append(
+                (
+                    f"{label:16} {val or ('Auto' if key == 'spacing' else 'Current')}",
+                    "toggle",
+                    key,
+                )
+            )
+        items.append(("Save and exit", "save", None))
+    elif heading == "Pulse Mode":
         for k in (
             "pulse",
             "source",
@@ -136,6 +170,17 @@ def menu(path, c):
                 items.append(
                     (t.name + (" *" if t.key == c["theme"] else ""), "theme", t.key)
                 )
+    if path == ("Anime",):
+        order = [
+            "Naruto",
+            "Jujutsu Kaisen",
+            "Code Geass",
+            "Tokyo Ghoul",
+            "Oshi no Ko",
+            "Demon Slayer",
+            "Cyberpunk: Edgerunners",
+        ]
+        items.sort(key=lambda row: order.index(row[0]) if row[0] in order else 99)
     return items + [("Back", "back", None)]
 
 
@@ -166,6 +211,7 @@ def selector(settings, install=False, pulse_config=False):
     notice = ""
     custom = None
     previous = {}
+    scene = None
     state = None
     cached_motion = cached_frame = cached_size = None
     oldsize = None
@@ -174,6 +220,7 @@ def selector(settings, install=False, pulse_config=False):
             send(ESC + "?1049h" + ESC + "?25l")
             while True:
                 items = menu(path, c)
+                index = min(index, len(items) - 1)
                 _, action, value = items[index]
                 sample = deepcopy(c)
                 if action == "theme":
@@ -189,6 +236,7 @@ def selector(settings, install=False, pulse_config=False):
                 if sample != state:
                     motion = Motion(sample, now, seed=42)
                     state = sample
+                    scene = None
                 cols, lines = os.get_terminal_size()
                 if oldsize != (cols, lines):
                     previous = {}
@@ -207,6 +255,12 @@ def selector(settings, install=False, pulse_config=False):
                     width -= 1
                 y = 4 if wide else 3
                 frame = motion.sample(now)
+                if sample["layout"] != "single":
+                    width, height = bounds(
+                        sample, free, max(3, lines - 9 if wide else lines // 3)
+                    )
+                    if scene is None or (scene.w, scene.h) != (width, height):
+                        scene = Scene(sample, width, height, now)
                 requested = (
                     (c["source"], c["auto_gain"])
                     if path == ("Pulse Mode",)
@@ -221,7 +275,9 @@ def selector(settings, install=False, pulse_config=False):
                         audio.__exit__(None, None, None)
                     audio = Playback(c).__enter__() if requested else None
                     audio_key = requested
-                if audio:
+                if sample["layout"] != "single":
+                    frame = scene.sample(now, audio.sample(now) if audio else Levels())
+                elif audio:
                     frame = reaction.apply(frame, c, audio.sample(now), now)
                 if (
                     motion is not cached_motion
@@ -333,6 +389,7 @@ def selector(settings, install=False, pulse_config=False):
                             custom += key.decode().lower()
                         continue
                     items = menu(path, c)
+                    index = min(index, len(items) - 1)
                     _, action, value = items[index]
                     if key in (b"q", b"Q"):
                         return

@@ -10,6 +10,12 @@ These are fixed, centered frames from the same renderer that draws in the termin
 
 ![David in ASCII and HD during a brief cyberpsychosis glitch](david.gif)
 
+## Upper Moons
+
+![Six-eye Kokushibo and five paired Upper Moon themes](upper-moons.png)
+
+[Watch the animated layouts](layouts.gif). Kokushibo carries the rank marks on the central pair. The smaller pairs have slit pupils. Dōma has a spectral iris, Akaza has cyan whites, Hantengu has red shading, Gyutaro has small green irises over amber and Daki has a crimson center. The simplified brush strokes follow the supplied eye crops. [Official rank listing](https://kimetsu.com/stage/2025/about/). Motion, audio responses and stagger timing are artistic interpretations.
+
 ## Try each eye
 
 Use the installed command below or replace `spying-eye` with `python3 eye.py`. Add `--hd` for anime themes in a true-color terminal with Unicode quadrant blocks. Append `--large` for a 69×21 preview. Full size needs a wide terminal. Press Q after each preview.
@@ -31,6 +37,11 @@ Use the installed command below or replace `spying-eye` with `python3 eye.py`. A
 | Anime / Tokyo Ghoul | Kakugan | Crimson filaments in a dark sclera | `spying-eye preview --theme kakugan` |
 | Anime / Star Eyes | Dark Star | Six dark rays with a violet corona | `spying-eye preview --theme dark-star` |
 | Anime / Demon Slayer | Kokushibo | Golden rank seal and crimson spokes | `spying-eye preview --theme kokushibo` |
+| Anime / Demon Slayer | Dōma | Prismatic fan and ivory whites | `spying-eye preview --theme doma --layout dual --hd` |
+| Anime / Demon Slayer | Akaza | Honey gold and blue striations | `spying-eye preview --theme akaza --layout dual --hd` |
+| Anime / Demon Slayer | Hantengu | Burning red and shadowed gold | `spying-eye preview --theme hantengu --layout dual --hd` |
+| Anime / Demon Slayer | Gyutaro | Pale green under ochre lids | `spying-eye preview --theme gyutaro --layout dual --hd` |
+| Anime / Demon Slayer | Daki | Pearl green with a crimson core | `spying-eye preview --theme daki --layout dual --hd` |
 | Anime / Cyberpunk: Edgerunners | Rebecca | Lime crescent and plum core | `spying-eye preview --theme rebecca` |
 | Anime / Cyberpunk: Edgerunners | Lucy | Rose glass and a mint crescent | `spying-eye preview --theme lucy` |
 | Anime / Cyberpunk: Edgerunners | David Martinez | Brown iris with brief green afterimages | `spying-eye preview --theme david` |
@@ -61,7 +72,7 @@ Use the installed command below or replace `spying-eye` with `python3 eye.py`. A
 
 At 35×11 a curved stroke can fall between rows. The tomoe use multiple samples per cell in Auto and High quality. The lavender ripple pattern increases spacing at small sizes. Zoom in on the large gallery to compare the hooks, ring contours and pale iris. The compact versions can lose detail as the iris turns or approaches the lid.
 
-The character studies are unofficial terminal interpretations. Kokushibo uses the middle eye and a simplified stroke pattern for the rank inscription. At 35×11 individual strokes can merge. Faraday shows a single narrow optic. His rotating segments and the twin targeting lights on Adam Smasher's visor are stylized. David’s normal gaze briefly opens into a pale stare with a pinprick pupil and green afterimages. Disable Current theme FX to keep the normal gaze. Rebecca's plum center, lime crescent and red surround follow the supplied close-up. Try 69×21 or larger for fine details.
+The character studies are unofficial terminal interpretations. Single Kokushibo uses the middle eye and a simplified stroke pattern for the rank inscription. At 35×11 individual strokes can merge. Faraday shows a single narrow optic. His rotating segments and the twin targeting lights on Adam Smasher's visor are stylized. David’s normal gaze briefly opens into a pale stare with a pinprick pupil and green afterimages. Disable Current theme FX to keep the normal gaze. Rebecca's plum center, lime crescent and red surround follow the supplied close-up. Try 69×21 or larger for fine details.
 
 The original motifs also remain available. The comma count, concentric lines and pale iris were compared with illustrations including the [three-tomoe](https://commons.wikimedia.org/wiki/File:Sharingan_triple.svg), [Rinnegan](https://commons.wikimedia.org/wiki/File:Rinnegan.svg) and [Byakugan](https://commons.wikimedia.org/wiki/File:Byakugan.svg) community diagrams. Community diagrams are secondary references. The motion, timing, veins, shimmer and palette adjustments are artistic choices for the terminal. Exact character likeness and production color values have not been verified.
 

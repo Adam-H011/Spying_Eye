@@ -21,6 +21,7 @@ LIMITS = {
     "speed": (0.25, 3.0),
     "sensitivity": (0.25, 3.0),
     "sleep": (0, 3600),
+    "spacing": (0, 16),
     "width": (17, 161),
     "height": (5, 55),
     "aspect": (1.0, 3.0),
@@ -41,6 +42,15 @@ FLAGS = (
 def defaults():
     return dict(
         version=2,
+        layout="single",
+        left="",
+        right="",
+        left_color="",
+        right_color="",
+        spacing=0,
+        character="automatic",
+        sync_blink=True,
+        sync_pulse=True,
         theme="observer",
         colors={},
         speed=1.0,
@@ -91,6 +101,16 @@ def clean(o, errors):
                 and low <= v <= high
                 and (type(c[k]) == float or type(v) == int)
             )
+        elif k == "layout":
+            from .layouts import LAYOUTS
+
+            valid = v in LAYOUTS
+        elif k == "character":
+            valid = v in ("automatic", "pair")
+        elif k in ("left", "right"):
+            valid = isinstance(v, str) and (not v or v in THEMES)
+        elif k in ("left_color", "right_color"):
+            valid = isinstance(v, str) and (not v or re.fullmatch("[0-9a-fA-F]{6}", v))
         elif k == "version":
             valid = v == 2
         elif k == "quality":

@@ -73,3 +73,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert b"1003l" in data
     run(["preview"], ["sig"], b"1003h")
     print("selector escape, save, hex, preview, cleanup OK")
+    run(["config"], [b"jjjjjjj\r", b"\r", b"s"], b"SPYING EYE")
+    assert json.loads(path.read_text())["layout"] == "dual"
+    run(
+        ["preview", "--theme", "kokushibo", "--layout", "six", "--hd"],
+        [b"\033[<35;44;8M", b"\033[<0;21;6M", b"q"],
+        b"1003h",
+    )
+    print("Eye Layout selection and six-eye HD preview OK")

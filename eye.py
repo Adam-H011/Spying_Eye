@@ -22,6 +22,7 @@ from spying_eye.integration import (
 )
 from spying_eye.motion import Frame
 from spying_eye.observer import eye, palette
+from spying_eye.playback import ERRORS, devices, status
 from spying_eye.registry import THEMES
 from spying_eye.render import render
 from spying_eye.terminal import ESC, SGR, fit, stop
@@ -250,6 +251,7 @@ def setup(remove=False):
 
 def doctor(c, issues):
     print("Spying Eye 2.0 · diagnostics")
+    print(status(c))
     print(
         "Terminal",
         os.getenv("TERM", "unknown"),
@@ -287,6 +289,7 @@ def main():
         "action",
         nargs="?",
         choices=[
+            "pulse",
             "preview",
             "themes",
             "theme",
@@ -297,7 +300,10 @@ def main():
             "uninstall",
         ],
     )
-    parser.add_argument("name", nargs="?", choices=THEMES)
+    parser.add_argument("name", nargs="?")
+    audio = parser.add_mutually_exclusive_group()
+    audio.add_argument("--pulse", action="store_true")
+    audio.add_argument("--no-pulse", action="store_true")
     parser.add_argument("--theme", choices=THEMES)
     parser.add_argument("--color", type=parse_color)
     parser.add_argument("--choose", "--choose-theme", action="store_true")
@@ -313,6 +319,8 @@ def main():
             help=argparse.SUPPRESS if key in ("run", "panel") else None,
         )
     args = parser.parse_args()
+    if (args.no_pulse or args.pulse) and not (args.preview or args.action == "preview"):
+        parser.error("Use --pulse or --no-pulse with preview, or pulse on/off to save")
     if args.list_themes or args.action == "themes":
         for t in THEMES.values():
             print(f"{t.key:16}  {' / '.join(t.group)}  ·  {t.name}  ·  {t.description}")
@@ -320,6 +328,29 @@ def main():
     if args.uninstall or args.action == "uninstall":
         return setup(True)
     c, issues = read(ROOT)
+    pulse_config = False
+    if args.action == "pulse":
+        if args.name in ("on", "off"):
+            c["pulse"] = args.name == "on"
+            save(c, ROOT)
+            print("Pulse", args.name)
+            return
+        if args.name == "sources":
+            try:
+                names, default = devices()
+                for name in names:
+                    print("*" if name == default else "-", name)
+            except ERRORS as exc:
+                print("Unavailable:", exc)
+            return
+        if args.name in (None, "status"):
+            print(status(c))
+            return
+        if args.name != "config":
+            parser.error("pulse on|off|status|sources|config")
+        args.action, args.name, pulse_config = "config", None, True
+    if args.name and args.name not in THEMES:
+        parser.error("Unknown theme")
     if args.action == "doctor":
         return doctor(c, issues)
     if args.action == "reset":
@@ -383,7 +414,7 @@ def main():
         )
         print("Shell profile:", path, flush=True)
     if configure or (installing and not (args.color or selected)):
-        c = selector(c, installing)
+        c = selector(c, installing, pulse_config)
         if c is None:
             return
         save(c, ROOT)
@@ -441,7 +472,12 @@ def main():
             and c["height"] == 11
             and (not args.panel or os.get_terminal_size().lines >= 11)
         )
-        result = live(info_lines(native=native), c, args.panel)
+        view = (
+            dict(c, pulse=args.pulse)
+            if args.preview and (args.pulse or args.no_pulse)
+            else c
+        )
+        result = live(info_lines(native=native), view, args.panel)
         if result == "reload":
             continue
         if result != "config":

@@ -166,4 +166,8 @@ def finish(spec, f, pen, k, letter, r, x, y, n, edge, w, px, i, effect):
         letter = (">:*x%#" if x < 0 else "<:*x%#")[int(n * 6)]
     elif spec.key == "void" and pen == 3:
         letter = "@"
+    if f.light and pen != 4:
+        k = min(15, k + round(4 * f.light))
+        if spec.key == "kakugan" and r > 1 and pen == 0 and f.light > 0.22:
+            pen = 1
     return pen, k, letter

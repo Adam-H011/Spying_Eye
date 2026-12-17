@@ -66,6 +66,11 @@ def render(w, h, f, c):
         return []
     spec = THEMES[c["theme"]]
     code = default_color(c)
+    if f.accent:
+        code = bytes(
+            min(255, v + round((255 - v) * f.accent * 0.34))
+            for v in bytes.fromhex(code)
+        ).hex()
     if spec.painter is eye:
         return list(
             eye(
@@ -78,13 +83,17 @@ def render(w, h, f, c):
                 f.pupil,
                 f.shine,
                 c["aspect"],
+                f.scale,
+                f.light,
             )
         )
     colors = pigments(code)
     ramp = spec.density
     rows = []
     effect = c["effects"] and c["theme_effects"].get(spec.key, True)
-    glitch = spec.effect == "offset" and f.time and f.time % 5.3 < 0.32
+    glitch = (
+        f.surge > 0.21 or spec.effect == "offset" and f.time and f.time % 5.3 < 0.32
+    )
     # Supersample the narrow ink strokes where the character grid would alias.
     aa = spec.marks and c["quality"] != "eco"
     px = 1 / (0.96 * w * spec.radius)
@@ -115,8 +124,8 @@ def render(w, h, f, c):
                         row.append(" ")
                         continue
             else:
-                x = (u - f.x) / spec.radius + (0.14 if jump else 0)
-                y = (v - f.y) / spec.radius
+                x = (u - f.x) / (spec.radius * f.scale) + (0.14 if jump else 0)
+                y = (v - f.y) / (spec.radius * f.scale)
                 r = hypot(x, y)
                 a = atan2(y, x)
                 if spec.shutter and r >= f.opening * 1.08 and r < 1.08:
@@ -151,7 +160,9 @@ def render(w, h, f, c):
                         pen, b = 3, 1
                 if pen != 4:
                     b *= min(1, 0.48 + edge * w * 0.26)
-                    b += f.alert * 0.06
+                    b += f.alert * 0.06 + f.light * (
+                        0.32 if spec.key == "retro" and i % 2 else 0.18
+                    )
                 k = min(15, max(0, round(b * 15)))
                 letter = ramp[round(k * (len(ramp) - 1) / 15)]
                 if spec.finish:

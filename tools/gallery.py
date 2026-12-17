@@ -48,25 +48,28 @@ def gallery(width, height, cols, file):
     im.save(file)
 
 
-gallery(35, 11, 3, "docs/gallery.png")
-gallery(69, 21, 2, "docs/detail.png")
-if "--still" in sys.argv:
-    sys.exit()
-frames = []
-for key in ("observer", "predator", "cybernetic", "sharingan", "phantom"):
-    cfg = dict(defaults(), theme=key)
-    m = Motion(cfg, seed=12)
-    for i in range(22):
-        t = i * 0.09
-        m.pointer(0.7 * math.sin(3.3 * t), 0.36 * math.sin(5 * t), i == 14, t)
-        im = Image.new("RGB", (792, 338), "#0b0e17")
-        draw(im, render(47, 15, m.sample(t), cfg), 17, 16)
-        d = ImageDraw.Draw(im)
-        d.text((520, 87), "SPYING EYE   /   2.0", font=font, fill="#ebf6ff")
-        d.text((520, 128), THEMES[key].name, font=font, fill="#" + THEMES[key].color)
-        d.text((520, 185), "Move to look around", font=small, fill="#acb8cc")
-        d.text((520, 211), "Click to blink", font=small, fill="#acb8cc")
-        frames.append(im)
-frames[0].save(
-    "preview.gif", save_all=True, append_images=frames[1:], duration=90, loop=0
-)
+if __name__ == "__main__":
+    gallery(35, 11, 3, "docs/gallery.png")
+    gallery(69, 21, 2, "docs/detail.png")
+    if "--still" in sys.argv:
+        sys.exit()
+    frames = []
+    for key in ("observer", "predator", "cybernetic", "sharingan", "phantom"):
+        cfg = dict(defaults(), theme=key)
+        m = Motion(cfg, seed=12)
+        for i in range(22):
+            t = i * 0.09
+            m.pointer(0.7 * math.sin(3.3 * t), 0.36 * math.sin(5 * t), i == 14, t)
+            im = Image.new("RGB", (792, 338), "#0b0e17")
+            draw(im, render(47, 15, m.sample(t), cfg), 17, 16)
+            d = ImageDraw.Draw(im)
+            d.text((520, 87), "SPYING EYE   /   2.0", font=font, fill="#ebf6ff")
+            d.text(
+                (520, 128), THEMES[key].name, font=font, fill="#" + THEMES[key].color
+            )
+            d.text((520, 185), "Move to look around", font=small, fill="#acb8cc")
+            d.text((520, 211), "Click to blink", font=small, fill="#acb8cc")
+            frames.append(im)
+    frames[0].save(
+        "preview.gif", save_all=True, append_images=frames[1:], duration=90, loop=0
+    )

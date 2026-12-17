@@ -9,11 +9,15 @@ from .colors import PRESETS, parse_color
 from .config import FLAGS, default_color, defaults
 from .motion import Motion
 from .observer import rgb
+from .playback import ERRORS, Playback, devices
+from .reactive import Reaction
 from .registry import THEMES
 from .render import render
 from .terminal import ESC, RESET, fit, pos, send, terminal
 
 OPTIONS = {
+    "style": ["subtle", "balanced", "intense"],
+    "intensity": list(range(0, 101, 5)),
     "speed": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
     "sensitivity": [0.5, 1.0, 1.5, 2.0],
     "sleep": [0, 30, 60, 90, 180, 300],
@@ -23,6 +27,15 @@ OPTIONS = {
 }
 SIZES = [(25, 9), (35, 11), (49, 15), (69, 21), (95, 29), (121, 37)]
 NAMES = {
+    "pulse": "Enabled",
+    "source": "Audio source",
+    "style": "Reaction style",
+    "bass": "Bass response",
+    "mid": "Mid response",
+    "treble": "Treble response",
+    "beats": "Beat detection",
+    "dynamic_colors": "Dynamic colors",
+    "auto_gain": "Auto sensitivity",
     "blink": "Random blinks",
     "double": "Double blinks",
     "glances": "Glances",
@@ -42,7 +55,7 @@ def menu(path, c):
             (name, "open", name)
             for name in dict.fromkeys(
                 [t.group[0] for t in THEMES.values()]
-                + ["Color", "Animation", "Performance"]
+                + ["Color", "Animation", "Pulse Mode", "Performance"]
             )
         ] + [
             ("Reset to defaults", "reset", None),
@@ -51,7 +64,40 @@ def menu(path, c):
         ]
     heading = path[-1]
     items = []
-    if heading == "Color":
+    if heading == "Pulse Mode":
+        for k in (
+            "pulse",
+            "source",
+            "style",
+            "intensity",
+            "bass",
+            "mid",
+            "treble",
+            "beats",
+            "dynamic_colors",
+            "auto_gain",
+        ):
+            val = c[k]
+            if isinstance(val, bool):
+                val = "on" if val else "off"
+            if k == "source":
+                val = "Auto" if val == "auto" else val.removesuffix(".monitor")[-9:]
+            if k == "intensity":
+                val = str(val) + "%"
+            items.append((f"{NAMES.get(k, k.title()):18} {val}", "toggle", k))
+        enabled = c["pulse_themes"].get(c["theme"], True)
+        items.extend(
+            [
+                (
+                    "Current theme      " + ("on" if enabled else "off"),
+                    "pulse_theme",
+                    None,
+                ),
+                ("Audio diagnostics", "diagnostics", None),
+                ("Save", "save", None),
+            ]
+        )
+    elif heading == "Color":
         items = (
             [("Theme default", "color", None)]
             + [
@@ -91,7 +137,7 @@ def menu(path, c):
     return items + [("Back", "back", None)]
 
 
-def selector(settings, install=False):
+def selector(settings, install=False, pulse_config=False):
     c = deepcopy(settings)
     if (
         os.getenv("TERM") == "dumb"
@@ -110,8 +156,12 @@ def selector(settings, install=False):
         else:
             c["colors"].pop(name, None)
         return c if input("Save? [y/N] ").lower() == "y" else None
-    path = ()
+    path = ("Pulse Mode",) if pulse_config else ()
     index = 0
+    audio = None
+    audio_key = None
+    reaction = Reaction()
+    notice = ""
     custom = None
     previous = {}
     state = None
@@ -155,6 +205,22 @@ def selector(settings, install=False):
                     width -= 1
                 y = 4 if wide else 3
                 frame = motion.sample(now)
+                requested = (
+                    (c["source"], c["auto_gain"])
+                    if path == ("Pulse Mode",)
+                    and c["pulse"]
+                    and not c["reduced"]
+                    and c["intensity"]
+                    and c["pulse_themes"].get(c["theme"], True)
+                    else None
+                )
+                if requested != audio_key:
+                    if audio:
+                        audio.__exit__(None, None, None)
+                    audio = Playback(c).__enter__() if requested else None
+                    audio_key = requested
+                if audio:
+                    frame = reaction.apply(frame, c, audio.sample(now), now)
                 if (
                     motion is not cached_motion
                     or frame != cached_frame
@@ -216,9 +282,12 @@ def selector(settings, install=False):
                 put(
                     lines,
                     2,
-                    "Enter  Apply   Esc  Cancel"
-                    if custom is not None
-                    else "↑ ↓  Move   Enter  Select   S  Save   Esc  Back",
+                    notice
+                    or (
+                        "Enter  Apply   Esc  Cancel"
+                        if custom is not None
+                        else "↑ ↓  Move   Enter  Select   S  Save   Esc  Back"
+                    ),
                 )
                 if previous != screen:
                     changed = {
@@ -247,6 +316,7 @@ def selector(settings, install=False):
                 for key in re.findall(
                     rb"\x1b[O\[][ABCD]|.", data.replace(b"\r\n", b"\r"), re.DOTALL
                 ):
+                    notice = ""
                     if custom is not None:
                         if key == b"\033":
                             custom = None
@@ -313,6 +383,28 @@ def selector(settings, install=False):
                             c["colors"].pop(c["theme"], None)
                         path = ()
                         index = 0
+                    elif action == "diagnostics":
+                        notice = (
+                            (audio.message + f"  {audio.latest[1].bpm} BPM")
+                            if audio
+                            else "Audio inactive"
+                        )
+                    elif action == "pulse_theme":
+                        c["pulse_themes"][c["theme"]] = not c["pulse_themes"].get(
+                            c["theme"], True
+                        )
+                    elif value == "source":
+                        try:
+                            options = ["auto", *devices()[0]]
+                            c["source"] = (
+                                options[(options.index(c["source"]) + 1) % len(options)]
+                                if c["source"] in options
+                                else "auto"
+                            )
+                            notice = c["source"]
+                        except ERRORS as exc:
+                            notice = str(exc)
+                            c["source"] = "auto"
                     elif action == "fx":
                         c["theme_effects"][c["theme"]] = not c["theme_effects"].get(
                             c["theme"], True
@@ -333,3 +425,5 @@ def selector(settings, install=False):
                         c[value] = not c[value]
         finally:
             send(RESET + ESC + "?25h" + ESC + "?1049l")
+            if audio:
+                audio.__exit__(None, None, None)

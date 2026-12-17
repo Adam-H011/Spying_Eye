@@ -26,6 +26,8 @@ jobs:
         with:
           name: spying-eye-python
           path: dist/spying-eye.pyz
+      - if: runner.os == 'Windows'
+        run: python -m pip install PyAudioWPatch
       - run: python -m pip install pyinstaller==6.16.0
       - run: python -m PyInstaller --onefile --console --name Spying-Eye eye.py
       - name: Check executable and saved color

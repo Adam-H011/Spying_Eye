@@ -27,7 +27,7 @@ def palette(code):
     ]
 
 
-def eye(w, h, x, y, opening, colors, pupil=1, shine=0, aspect=2):
+def eye(w, h, x, y, opening, colors, pupil=1, shine=0, aspect=2, scale=1, light=0):
     for i in range(h):
         row = []
         prev = None
@@ -39,7 +39,7 @@ def eye(w, h, x, y, opening, colors, pupil=1, shine=0, aspect=2):
             edge = min(
                 v - arch * (0.09 - 0.60 * opening), arch * (0.09 + 0.38 * opening) - v
             )
-            r = math.hypot(u - x, v - y) / 0.45
+            r = math.hypot(u - x, v - y) / (0.45 * scale)
             col, ch = 0, " .:  ."[int(6 * n)]
             if arch and opening < 0.12 and abs(v - 0.09 * arch) < 2.1 / w:
                 col, ch = 7, "─"
@@ -48,7 +48,7 @@ def eye(w, h, x, y, opening, colors, pupil=1, shine=0, aspect=2):
                     b = min(1, edge * 6) * (0.75 + 0.25 * n)
                     col, ch = 2 + round(2 * b), "+*x%#@"[round(5 * b)]
                 elif r > 0.335 * pupil:
-                    b = min(1, (1 - r) * 1.25 + 0.27 * n)
+                    b = min(1, (1 - r) * 1.25 + 0.27 * n + light * 0.25)
                     col, ch = 5 + round(3 * b), ".:+*%#"[round(5 * b)]
                     if math.hypot(u - x + 0.105 + shine, v - y + 0.12) < 1.7 / w:
                         col, ch = 4, "+"

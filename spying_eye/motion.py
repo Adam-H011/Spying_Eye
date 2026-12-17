@@ -17,6 +17,10 @@ class Frame:
     pupil: float = 1.0
     shine: float = 0.0
     alert: float = 0.0
+    scale: float = 1.0
+    light: float = 0.0
+    accent: float = 0.0
+    surge: float = 0.0
 
 
 def smooth(t):
@@ -37,6 +41,7 @@ class Motion:
         self.double = False
         self.tx = self.ty = self.x = self.y = self.look = self.sleep = 0.0
         self.alert = 0.0
+        self.playing = False
 
     def pointer(self, dx, dy, click, now):
         if self.c["tracking"]:
@@ -60,7 +65,7 @@ class Motion:
         speed = c["speed"]
         t = (now - self.start) * speed
         auto = not c["reduced"]
-        sleep = bool(auto and c["sleep"] and age > c["sleep"])
+        sleep = bool(auto and not self.playing and c["sleep"] and age > c["sleep"])
         self.sleep += (float(sleep) - self.sleep) * (
             1 - math.exp(-dt * (2 if sleep else 12))
         )

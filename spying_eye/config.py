@@ -16,6 +16,7 @@ ROOT = (
     / "spying-eye"
 )
 LIMITS = {
+    "intensity": (0, 100),
     "fps": (5, 60),
     "speed": (0.25, 3.0),
     "sensitivity": (0.25, 3.0),
@@ -53,6 +54,17 @@ def defaults():
         reduced=False,
         reactions=False,
         theme_effects={},
+        pulse=True,
+        source="auto",
+        style="balanced",
+        intensity=65,
+        bass=True,
+        mid=True,
+        treble=True,
+        beats=True,
+        dynamic_colors=False,
+        auto_gain=True,
+        pulse_themes={},
         **dict.fromkeys(FLAGS, True),
     )
 
@@ -84,7 +96,11 @@ def clean(o, errors):
             valid = v in ("auto", "high", "eco")
         elif k == "theme":
             valid = isinstance(v, str) and v in THEMES
-        elif k in ("colors", "theme_effects"):
+        elif k == "source":
+            valid = isinstance(v, str) and v.isprintable() and 0 < len(v) <= 512
+        elif k == "style":
+            valid = v in ("subtle", "balanced", "intense")
+        elif k in ("colors", "theme_effects", "pulse_themes"):
             valid = isinstance(v, dict)
             if valid:
                 for name, item in v.items():

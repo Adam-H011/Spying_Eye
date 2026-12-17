@@ -61,11 +61,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert json.loads(path.read_text())["theme"] == "cybernetic"
     run(["config"], [b"jjj\r", b"kk\r", b"ab1234\rs"], b"SPYING EYE")
     assert json.loads(path.read_text())["colors"]["cybernetic"] == "ab1234"
+    run(["pulse", "config"], [b"\r", b"s"], b"Pulse Mode")
+    assert json.loads(path.read_text())["pulse"] is False
+    saved = path.read_bytes()
     data = run(
-        ["preview", "--theme", "sharingan"],
+        ["preview", "--theme", "sharingan", "--pulse"],
         [b"\033[<35;4;4M", b"\033[<0;5;7M", b"q"],
         b"1003h",
     )
+    assert path.read_bytes() == saved
     assert b"1003l" in data
     run(["preview"], ["sig"], b"1003h")
     print("selector escape, save, hex, preview, cleanup OK")

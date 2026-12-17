@@ -4,6 +4,8 @@ These are fixed, centered frames from the same renderer that draws in the termin
 
 ![Compact 35 by 11 comparison](gallery.png)
 
+[Watch Observer, Sharingan and Cybernetic respond to a synthetic beat](pulse.webm). The stills below and above show their resting shapes.
+
 ## Try each eye
 
 Use the installed command below or replace `spying-eye` with `python3 eye.py`. Append `--large` for a 69×21 preview. Full size needs a wide terminal. Press Q after each preview.

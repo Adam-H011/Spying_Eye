@@ -7,6 +7,8 @@ from .config import ROOT
 from .config import read as load_settings
 from .integration import LOGO_MARK, choose, logo_layout
 from .motion import Motion
+from .playback import Playback
+from .reactive import Reaction
 from .render import render
 from .sensors import Sensors
 from .terminal import ESC, MOUSE, RESET, fit, pos, send, terminal
@@ -60,7 +62,8 @@ def live(info, c, panel=False):
             return None
 
     saved = stamp()
-    with terminal() as read:
+    reaction = Reaction()
+    with Playback(c) as audio, terminal() as read:
         try:
             send(ESC + "?1049h" + ESC + "?25l")
             if os.name != "nt":
@@ -104,7 +107,9 @@ def live(info, c, panel=False):
                 if now >= deadline:
                     if sensor:
                         motion.alert = sensor.sample(now)
-                    frame = motion.sample(now)
+                    levels = audio.sample(now)
+                    motion.playing = levels.volume > 0.01
+                    frame = reaction.apply(motion.sample(now), c, levels, now)
                     if frame != previous and cols >= 12 and h >= 3:
                         picture = render(w, h, frame, c)
                         changes = "".join(
@@ -115,8 +120,12 @@ def live(info, c, panel=False):
                         if changes:
                             send(changes)
                         last, previous = picture, frame
-                    deadline = now + motion.delay()
-                data = read(max(0, deadline - time.monotonic()))
+                    deadline = now + (1 / c["fps"] if levels.volume else motion.delay())
+                timeout = max(0, deadline - time.monotonic())
+                watch = audio.worker and not levels.volume and not audio.stop.is_set()
+                data = read(min(0.032, timeout) if watch else timeout)
+                if watch and audio.latest[1].volume:
+                    deadline = min(deadline, now + 1 / c["fps"])
                 if data is None:
                     continue
                 if not data:

@@ -28,6 +28,7 @@ class Theme:
     dark: bool = False
     finish: Callable = None
     fine_ink: bool = False
+    inks: tuple = ()
 
     @property
     def capabilities(self):
@@ -59,6 +60,7 @@ def populate():
     from dataclasses import replace
 
     from . import patterns as p
+    from .anime import collection
 
     classic = ("Classic",)
     sci = ("Sci-Fi",)
@@ -232,6 +234,7 @@ def populate():
             highlight=False,
             effect="sparkle",
         ),
+        *collection(),
     ]:
         register(replace(item, finish=p.finish))
 

@@ -9,7 +9,7 @@ from .registry import THEMES
 
 
 @lru_cache(64)
-def pigments(code):
+def pigments(code, extra=()):
     base = bytes.fromhex(code)
     stops = [(0.41, 0), (0.99, 0), (0.54, 117), (0, 248), (0, 12), (0, 123)]
     samples = []
@@ -21,6 +21,7 @@ def pigments(code):
             col = [11, 10, 20]
         samples.append(col)
     samples.extend([[244, 42, 74], [69, 234, 250]])
+    samples.extend(bytes.fromhex(code) for code in extra)
     return tuple(
         tuple(
             rgb(tuple(round(v * (0.52 + 0.48 * i / 15)) for v in color))
@@ -87,11 +88,11 @@ def render(w, h, f, c):
                 f.light,
             )
         )
-    colors = pigments(code)
+    colors = pigments(code, spec.inks)
     ramp = spec.density
     rows = []
     effect = c["effects"] and c["theme_effects"].get(spec.key, True)
-    glitch = (
+    glitch = spec.effect == "offset" and (
         f.surge > 0.21 or spec.effect == "offset" and f.time and f.time % 5.3 < 0.32
     )
     # Supersample the narrow ink strokes where the character grid would alias.

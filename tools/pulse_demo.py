@@ -30,17 +30,17 @@ with tempfile.TemporaryDirectory() as folder:
     track = array("h")
     for i in range(600):
         t = i / 50
-        if i % 200 == 0:
-            name = ("observer", "sharingan", "cybernetic")[i // 200]
+        if i % 100 == 0:
+            name = ("kokushibo", "rebecca", "david", "six-eyes", "sharingan", "lucy")[
+                i // 100
+            ]
             cfg = dict(defaults(), theme=name)
             reaction = Reaction()
             motion = Motion(cfg, t, seed=21)
         block = array("h", (sound(j / 16000) for j in range(i * 320, i * 320 + 320)))
         track.extend(block)
         audio = analyzer.feed(block, t)
-        motion.pointer(
-            0.45 * math.sin(t * 2), 0.25 * math.cos(t * 2), i % 200 == 135, t
-        )
+        motion.pointer(0.45 * math.sin(t * 2), 0.25 * math.cos(t * 2), i % 100 == 76, t)
         f = reaction.apply(motion.sample(t), cfg, audio, t)
         if i % 2:
             continue

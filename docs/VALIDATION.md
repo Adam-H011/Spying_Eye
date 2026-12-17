@@ -1,10 +1,10 @@
-# Spying Eye 2.0 · Development preview report
+# Spying Eye 2.2 · Validation
 
-**Status — local Fedora validation passed. Public release pending.** Based on v1.1 commit `82536dc`. The build includes four Classic eyes, three Sci-Fi eyes and six standalone anime motifs. Character-specific replicas remain outside this preview.
+The Anime Expansion adds 24 procedural themes for a total of 38. The 35-test suite includes geometry checks for the eight Mangekyō masks under rotation, two sets of three tomoe, Hoshino star polarity, Rebecca's palette and the Edgerunners menu. The renderer and Pulse tests iterate across the registry. These checks measure consistency, not exact likeness.
 
-## Try the build
+See the [gallery](GALLERY.md) for compact rendering limits and [Pulse measurements](PULSE.md) for audio performance.
 
-Use `python3 spying-eye.pyz preview --theme sharingan --large` to try a large standalone eye. Run `python3 spying-eye.pyz` to install or update. Alternatively, make the Linux x64 file executable with `chmod +x Spying-Eye-Linux-x64` and run `./Spying-Eye-Linux-x64`. Choose a theme, then Color, and press S. In a fresh terminal run `fastfetch`. On Linux with tmux, move and click in the top pane, type below and use `exit` to leave. Use `spying-eye config` for later changes and `spying-eye uninstall` to remove the shell hook. The Windows ZIP is experimental. Extract it together, run `.\Spying-Eye.exe` and retain the folder while installed.
+## Historical v2.0 baseline
 
 ## Architecture
 
@@ -61,7 +61,7 @@ Use PyInstaller 6.16.0 in an isolated build environment and run `python -m PyIns
 
 ## Remaining work
 
-1. Review character-specific source material, accuracy and distribution permissions before adding character animations. No exact versions of Itachi, Sasuke, Obito, Madara, Shisui or Izuna Mangekyō, Sasuke or Madara Eternal Mangekyō, Sasuke six-tomoe Rinnegan, Kurama, Gojo, Lelouch, Kaneki, Ai, Aqua, Ruby, dark-star variants or Kokushibo are included. Kakugan is a shared motif. The Edgerunners submenu and Rebecca, Lucy, David Martinez, Faraday and Adam Smasher remain pending.
+1. Compare intricate eye inscriptions and iris contours on more terminal fonts and cell aspect ratios. The 35×11 layout necessarily simplifies them.
 2. Review unofficial motifs for distribution. Reference files are private development materials, outside Git, builds and release outputs. Public sources include [the Edgerunners cast](https://www.cyberpunk.net/en/edgerunners), [Oshi no Ko character art](https://ichigoproduction.com/Season1/chara/) and [Demon Slayer portraits](https://kimetsu.com/anime/mugenjyohen_movie/character/). Community diagrams and secondary stills are insufficient to authenticate every variant.
 3. Check a real Windows 11 terminal, PowerShell and Zsh, plus CachyOS, Zorin and older Linux libraries. Verify desktop pointer routing, custom module layouts and font readability. Short panels can show fewer system rows. Fine motifs lose detail at compact sizes.
 4. Consider GPU, temperature and command-result signals only if justified. This build implements optional CPU, RAM and discharging battery responses. No shell command history is collected.

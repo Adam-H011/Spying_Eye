@@ -54,7 +54,14 @@ if __name__ == "__main__":
     if "--still" in sys.argv:
         sys.exit()
     frames = []
-    for key in ("observer", "predator", "cybernetic", "sharingan", "phantom"):
+    for key in (
+        "observer",
+        "kokushibo",
+        "rebecca",
+        "six-eyes",
+        "mangekyou-itachi",
+        "ai",
+    ):
         cfg = dict(defaults(), theme=key)
         m = Motion(cfg, seed=12)
         for i in range(22):
@@ -63,7 +70,7 @@ if __name__ == "__main__":
             im = Image.new("RGB", (792, 338), "#0b0e17")
             draw(im, render(47, 15, m.sample(t), cfg), 17, 16)
             d = ImageDraw.Draw(im)
-            d.text((520, 87), "SPYING EYE   /   2.0", font=font, fill="#ebf6ff")
+            d.text((520, 87), "SPYING EYE   /   2.2", font=font, fill="#ebf6ff")
             d.text(
                 (520, 128), THEMES[key].name, font=font, fill="#" + THEMES[key].color
             )

@@ -1,6 +1,6 @@
 # Pulse Mode
 
-[Watch the 12-second demo with sound](pulse.webm) · [All 14 eyes and commands](GALLERY.md)
+[Watch the 12-second demo with sound](pulse.webm) · [All 38 eyes and commands](GALLERY.md)
 
 Pulse is enabled by default on this branch, including upgrades where settings have no `pulse` field. Saving an explicit off preference keeps it off through installation and updates. Reduced motion, zero intensity and a disabled current theme also prevent capture. Resetting all settings intentionally restores defaults.
 
@@ -34,7 +34,7 @@ In **Pulse Mode**, press Enter to change a setting, S to save or Q to cancel. Au
 
 `playback.py` handles output discovery, capture and cleanup on a worker thread. `analysis.py` applies two low-pass filters around 190 and 2400 Hz and measures the residual bands in 20 ms blocks. Adaptive gain, a noise gate, onset spacing and separate attack and release envelopes keep changes bounded. This is a rough onset estimator. Syncopation and mixed sources can produce ambiguous tempos. `reactive.py` combines normalized levels with the motion frame before rendering. Only the most recent immutable measurement is shared with the renderer.
 
-Observer expands its pupil. Predator contracts its slit. Void and Cybernetic change rotational speed and ring size. Phantom fades more gently. Glitch offsets selected rows on strong hits. Retro brightens scanlines. The three Sharingan variants rotate as a unit. Rinnegan expands its rings, Byakugan uses a small light change and Kakugan brightens its veins. Dark Star brightens the violet rim in response to treble. These reactions are original effects. The character-specific designs listed in [remaining work](VALIDATION.md#remaining-work) are still pending. No new character art or private references ship here.
+Observer expands its pupil. Predator contracts its slit. Void and Cybernetic change rotational speed and ring size. Phantom fades more gently. Glitch offsets selected rows on strong hits. Retro brightens scanlines. The three Sharingan variants rotate as a unit. Rinnegan expands its rings, Byakugan uses a small light change and Kakugan brightens its veins. Dark Star brightens the violet rim in response to treble. These reactions are original effects. The expansion adds synchronized Mangekyō rotation, treble highlights on Gojo and the Hoshino eyes, and bass contraction on Kurama. The Edgerunners lenses use controlled color echoes, moving reflections and aperture changes. These animations are original to the terminal app. No reference images ship in the app.
 
 ## Local measurements
 

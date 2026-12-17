@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+from .registry import THEMES
+
 
 class Reaction:
     def __init__(self):
@@ -30,9 +32,7 @@ class Reaction:
         high = a.treble * gain * c["treble"]
         beat = a.beat * gain * c["beats"]
         drive = min(1, low + 0.6 * beat)
-        if c["rotation"] and (
-            key.startswith("sharingan") or key in ("void", "cybernetic")
-        ):
+        if c["rotation"] and (THEMES[key].rotation):
             self.phase += dt * (vol + beat * 3) * (-1 if key == "cybernetic" else 1)
         if not any((vol, low, mid, high, beat, self.phase)):
             return f
@@ -40,16 +40,25 @@ class Reaction:
             key, 1
         )
         pulse = power * min(1, 0.55 * vol + 0.6 * drive + 0.25 * high)
-        if key == "dark-star":
+        if key in ("dark-star", "six-eyes", "lucy") or THEMES[key].effect == "sparkle":
             pulse = min(1, 0.42 * vol + 0.35 * beat + 0.78 * high)
         radius = {
             "rinnegan": 0.19,
+            "sasuke-rinnegan": 0.12,
+            "adam-smasher": 0.105,
+            "kokushibo": 0.037,
+            "geass": 0.04,
             "void": 0.14,
             "phantom": 0.025,
             "cybernetic": 0.08,
         }.get(key, 0.058)
         change = {
             "predator": -0.56,
+            "kurama": -0.54,
+            "rebecca": 0.32,
+            "faraday": 0.49,
+            "adam-smasher": 0.65,
+            "kokushibo": 0.08,
             "void": 0.14,
             "cybernetic": 0.52,
             "phantom": 0.18,
@@ -57,7 +66,7 @@ class Reaction:
         extra = 0
         if c["effects"] and c["theme_effects"].get(key, True):
             extra = mid * 0.23 + drive * (
-                0.75 if key in ("cybernetic", "void") else 0.1
+                0.75 if key in ("cybernetic", "void", "lucy", "david") else 0.1
             )
         return replace(
             f,

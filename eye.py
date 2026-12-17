@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spying Eye 2.0 • terminal eyes for Fastfetch."""
+"""Spying Eye 2.2 • terminal eyes for Fastfetch."""
 
 import argparse
 import json
@@ -250,7 +250,7 @@ def setup(remove=False):
 
 
 def doctor(c, issues):
-    print("Spying Eye 2.0 · diagnostics")
+    print("Spying Eye 2.2 · diagnostics")
     print(status(c))
     print(
         "Terminal",
@@ -310,7 +310,7 @@ def main():
     parser.add_argument("--list-themes", action="store_true")
     parser.add_argument("--reduced-motion", action="store_true")
     parser.add_argument("--large", action="store_true")
-    parser.add_argument("--version", action="version", version="Spying Eye 2.1.0")
+    parser.add_argument("--version", action="version", version="Spying Eye 2.2.0")
     group = parser.add_mutually_exclusive_group()
     for key in ("preview", "shell", "static", "export", "uninstall", "panel", "run"):
         group.add_argument(

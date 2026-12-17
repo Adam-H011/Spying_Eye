@@ -187,6 +187,14 @@ def finish(spec, f, pen, k, letter, r, x, y, n, edge, w, px, i, effect):
         letter = (">:*x%#" if x < 0 else "<:*x%#")[int(n * 6)]
     elif spec.key == "void" and pen == 3:
         letter = "@"
+    if spec.key == "kokushibo" and r < 0.8 and pen == 4:
+        # Give horizontal seal strokes their own glyph when rows are scarce.
+        pen, k = 0, 6
+        letter = "|" if abs(x) < 0.10 and y < -0.29 else "-" if y < 0.13 else "/"
+    if spec.key == "geass" and r < 1 and pen == 3:
+        letter = "@" if abs(x) < 0.25 else "/" if x > 0 else chr(92)
+    if spec.key == "sasuke-rinnegan" and pen == 0:
+        letter = "."
     if f.light and pen != 4:
         k = min(15, k + round(4 * f.light))
         if spec.key == "kakugan" and r > 1 and pen == 0 and f.light > 0.22:

@@ -4,7 +4,7 @@ These are fixed, centered frames from the same renderer that draws in the termin
 
 ![Compact 35 by 11 comparison](gallery.png)
 
-[Watch Observer, Sharingan and Cybernetic respond to a synthetic beat](pulse.webm). The stills below and above show their resting shapes.
+[Watch Kokushibo, Rebecca, David, Gojo, Sharingan and Lucy respond to a synthetic beat](pulse.webm). The stills below and above show their resting shapes.
 
 ## Try each eye
 
@@ -25,7 +25,31 @@ Use the installed command below or replace `spying-eye` with `python3 eye.py`. A
 | Anime / Naruto | Rinnegan | Concentric ripples in lavender | `spying-eye preview --theme rinnegan` |
 | Anime / Naruto | Byakugan | Pale pupil-less iris and veins | `spying-eye preview --theme byakugan` |
 | Anime / Tokyo Ghoul | Kakugan | Crimson filaments in a dark sclera | `spying-eye preview --theme kakugan` |
-| Anime / Star Eyes | Dark Star | Original six-ray silhouette with violet highlights | `spying-eye preview --theme dark-star` |
+| Anime / Star Eyes | Dark Star | Six dark rays with a violet corona | `spying-eye preview --theme dark-star` |
+| Anime / Demon Slayer | Kokushibo | Golden rank seal and crimson spokes | `spying-eye preview --theme kokushibo` |
+| Anime / Cyberpunk: Edgerunners | Rebecca | Lime crescent and plum core | `spying-eye preview --theme rebecca` |
+| Anime / Cyberpunk: Edgerunners | Lucy | Rose glass and a mint crescent | `spying-eye preview --theme lucy` |
+| Anime / Cyberpunk: Edgerunners | David Martinez | Pale iris with chromatic echoes | `spying-eye preview --theme david` |
+| Anime / Cyberpunk: Edgerunners | Faraday | One narrow segmented optic | `spying-eye preview --theme faraday` |
+| Anime / Cyberpunk: Edgerunners | Adam Smasher | Twin emitters in a recessed visor | `spying-eye preview --theme adam-smasher` |
+| Anime / Jujutsu Kaisen | Gojo · Six Eyes | Ice fractures and sky reflections | `spying-eye preview --theme six-eyes` |
+| Anime / Code Geass | Lelouch · Geass | Winged crimson sigil | `spying-eye preview --theme geass` |
+| Anime / Oshi no Ko | Ai Hoshino | Six rays and split-tone reflections | `spying-eye preview --theme ai` |
+| Anime / Oshi no Ko | Aqua Hoshino | Six rays and split-tone reflections | `spying-eye preview --theme aqua` |
+| Anime / Oshi no Ko | Aqua Hoshino Dark | Six rays and split-tone reflections | `spying-eye preview --theme aqua-dark` |
+| Anime / Oshi no Ko | Ruby Hoshino | Six rays and split-tone reflections | `spying-eye preview --theme ruby` |
+| Anime / Oshi no Ko | Ruby Hoshino Dark | Six rays and split-tone reflections | `spying-eye preview --theme ruby-dark` |
+| Anime / Tokyo Ghoul | Ken Kaneki | Kakugan with a ring of teeth | `spying-eye preview --theme kaneki` |
+| Anime / Naruto | Kurama | Naruto's burning slit pupil | `spying-eye preview --theme kurama` |
+| Anime / Naruto | Sasuke · Six tomoe | Two staggered rings of three | `spying-eye preview --theme sasuke-rinnegan` |
+| Anime / Naruto / Mangekyo | Itachi | Mangekyo Sharingan | `spying-eye preview --theme mangekyou-itachi` |
+| Anime / Naruto / Mangekyo | Sasuke | Mangekyo Sharingan | `spying-eye preview --theme mangekyou-sasuke` |
+| Anime / Naruto / Eternal Mangekyo | Sasuke | Eternal Mangekyo Sharingan | `spying-eye preview --theme eternal-sasuke` |
+| Anime / Naruto / Mangekyo | Obito | Mangekyo Sharingan | `spying-eye preview --theme mangekyou-obito` |
+| Anime / Naruto / Mangekyo | Madara | Mangekyo Sharingan | `spying-eye preview --theme mangekyou-madara` |
+| Anime / Naruto / Eternal Mangekyo | Madara | Eternal Mangekyo Sharingan | `spying-eye preview --theme eternal-madara` |
+| Anime / Naruto / Mangekyo | Shisui | Mangekyo Sharingan | `spying-eye preview --theme mangekyou-shisui` |
+| Anime / Naruto / Mangekyo | Izuna | Mangekyo Sharingan | `spying-eye preview --theme mangekyou-izuna` |
 
 ## Fine detail
 
@@ -33,7 +57,9 @@ Use the installed command below or replace `spying-eye` with `python3 eye.py`. A
 
 At 35×11 a curved stroke can fall between rows. The tomoe use multiple samples per cell in Auto and High quality. The lavender ripple pattern increases spacing at small sizes. Zoom in on the large gallery to compare the hooks, ring contours and pale iris. The compact versions can lose detail as the iris turns or approaches the lid.
 
-These unofficial studies use standalone motifs. The comma count, concentric lines and pale iris were compared with illustrations including the [three-tomoe](https://commons.wikimedia.org/wiki/File:Sharingan_triple.svg), [Rinnegan](https://commons.wikimedia.org/wiki/File:Rinnegan.svg) and [Byakugan](https://commons.wikimedia.org/wiki/File:Byakugan.svg) community diagrams. Community diagrams are secondary references. The motion, timing, veins, shimmer and palette adjustments are artistic choices for the terminal. Exact character likeness and production color values have not been verified.
+The character studies are unofficial ASCII interpretations. Kokushibo uses the middle eye and a simplified stroke pattern for the rank inscription. At 35×11 individual strokes can merge. Faraday shows a single narrow optic. His rotating segments and the twin targeting lights on Adam Smasher's visor are stylized. David's color echoes represent an activated state. Rebecca's plum center, lime crescent and red surround follow the supplied close-up. Try 69×21 or larger for fine details.
+
+The original motifs also remain available. The comma count, concentric lines and pale iris were compared with illustrations including the [three-tomoe](https://commons.wikimedia.org/wiki/File:Sharingan_triple.svg), [Rinnegan](https://commons.wikimedia.org/wiki/File:Rinnegan.svg) and [Byakugan](https://commons.wikimedia.org/wiki/File:Byakugan.svg) community diagrams. Community diagrams are secondary references. The motion, timing, veins, shimmer and palette adjustments are artistic choices for the terminal. Exact character likeness and production color values have not been verified.
 
 ## Adding a theme
 

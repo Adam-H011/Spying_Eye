@@ -244,7 +244,7 @@ def selector(settings, install=False, pulse_config=False):
                     accent
                     + "SPYING EYE   /   "
                     + RESET
-                    + ("  >  ".join(path) or "Living Eye   2.0"),
+                    + ("  >  ".join(path) or "Anime Eyes   2.2"),
                 )
                 center = start + max(0, (free - width) // 2)
                 for i, row in enumerate(rows):

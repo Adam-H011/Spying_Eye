@@ -50,11 +50,35 @@ def verify(data, signature):
         raise ValueError("Invalid release signature")
 
 
+def tls_context():
+    import ssl
+
+    context = ssl.create_default_context()
+    # Frozen OpenSSL can have a Debian default while running on Fedora.
+    # Keep explicit trust overrides and native platform stores intact.
+    if sys.platform.startswith("linux") and not any(
+        k in os.environ for k in ("SSL_CERT_FILE", "SSL_CERT_DIR")
+    ):
+        for directory in ("/etc/pki/tls/certs", "/etc/ssl/certs"):
+            if Path(directory).is_dir():
+                context.load_verify_locations(capath=directory)
+    return context
+
+
 def fetch(url, limit):
     import urllib.request
 
+    class SecureRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if not newurl.startswith("https://"):
+                raise ValueError("Insecure release redirect")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    opener = urllib.request.build_opener(
+        SecureRedirect(), urllib.request.HTTPSHandler(context=tls_context())
+    )
     req = urllib.request.Request(url, headers={"User-Agent": "Spying-Eye/" + VERSION})
-    with urllib.request.urlopen(req, timeout=12) as response:
+    with opener.open(req, timeout=12) as response:
         if not response.geturl().startswith("https://"):
             raise ValueError("Insecure download")
         data = response.read(limit + 1)

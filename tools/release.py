@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from spying_eye import VERSION
+from spying_eye import VERSION, trust
 from spying_eye.update import LINUX, PYZ, REPO, WINDOWS, verify, version
 
 
@@ -17,9 +17,8 @@ def pin():
     if modulus:
         if not re.fullmatch("[89a-f][a-f0-9]{767}", modulus):
             raise ValueError("Invalid RSA-3072 public modulus")
-        Path("spying_eye/trust.py").write_text(
-            f'MODULUS = "{modulus}"\n', encoding="ascii"
-        )
+        if modulus != trust.MODULUS.lower():
+            raise ValueError("Release key differs from the pinned public key")
     elif os.environ.get("GITHUB_REF_TYPE") == "tag":
         raise ValueError("Missing release verification key")
 

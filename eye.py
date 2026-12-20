@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spying Eye 2.5 • terminal eyes for Fastfetch."""
+"""Spying Eye • terminal eyes for Fastfetch."""
 
 import argparse
 import json
@@ -303,6 +303,23 @@ def doctor(c, issues):
 
 
 def main():
+    if sys.argv[1:] == ["--notices"]:
+        if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
+        folder = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+        index = folder / "THIRD_PARTY_NOTICES.md"
+        if index.is_file():
+            for text in [
+                folder / "LICENSE",
+                index,
+                *sorted((folder / "licenses").glob("*.txt")),
+            ]:
+                print(text.read_text(encoding="utf8", errors="replace"))
+        else:
+            print(
+                "https://github.com/Adam-H011/Spying_Eye/blob/main/THIRD_PARTY_NOTICES.md"
+            )
+        return
     if sys.argv[1:] == ["--probe-version"]:
         print(f"Spying Eye {VERSION}")
         return

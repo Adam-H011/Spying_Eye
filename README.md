@@ -1,14 +1,10 @@
+<img align="right" width="96" alt="Spying Eye terminal logo" src="docs/logo.svg">
+
 # Spying Eye
 
-**2.5.0 · Multi-eye layouts and Upper Moons**
+A live Fastfetch logo that follows your cursor, blinks on click and reacts to music. On Linux with tmux, keep typing in the shell below it. Choose from 43 eyes or pair two different themes.
 
-**[Linux x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Linux-x64)** · **[Windows x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Windows-x64.exe)** · **[Python](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/spying-eye.pyz)**
-
-Move the mouse to look around. Click to blink. On Linux with tmux, type in the shell below the eye while it follows the pointer in the upper pane.
-
-![Six eyes following a simulated pointer and blinking, drawn with the actual renderer](preview.gif)
-
-[All 43 themes](docs/GALLERY.md) · [Large ASCII renders](docs/detail.png) · [HD gallery](docs/hd-large.png) · [Measurements and compatibility](docs/VALIDATION.md)
+[Linux x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Linux-x64) · [Windows x64](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/Spying-Eye-Windows-x64.exe) · [Python](https://github.com/Adam-H011/Spying_Eye/releases/latest/download/spying-eye.pyz) · [Gallery](docs/GALLERY.md) · [Changelog](CHANGELOG.md)
 
 ## Quick install
 
@@ -18,7 +14,7 @@ Move the mouse to look around. Click to blink. On Linux with tmux, type in the s
 curl -fsSL https://raw.githubusercontent.com/Adam-H011/Spying_Eye/main/install.sh | bash
 ```
 
-**Windows PowerShell** uses the x64 executable or the Python bundle on other architectures. Windows installation is experimental.
+**PowerShell on Windows** uses the x64 executable or the Python bundle on other architectures. Windows installation is experimental. The Windows x64 build requires the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170). Install it from Microsoft before setup or upgrade if missing.
 
 ```powershell
 irm https://raw.githubusercontent.com/Adam-H011/Spying_Eye/main/install.ps1 | iex
@@ -27,6 +23,10 @@ irm https://raw.githubusercontent.com/Adam-H011/Spying_Eye/main/install.ps1 | ie
 Piping a script runs the current contents of main. To inspect first, [read install.sh](install.sh) or [install.ps1](install.ps1), download that file and run `bash install.sh` or `.\install.ps1` from its directory. Both check the signed checksum list before running an artifact. The bootstrap script itself is your initial trust decision. For unattended setup, use `bash install.sh --non-interactive` or `.\install.ps1 -NonInteractive`. This writes the managed hook using defaults or saved preferences.
 
 Choose a theme, press **S**, open a new terminal and type `fastfetch`. Use `spying-eye update` for upgrades and `spying-eye uninstall` to remove the hook. [Watch a temporary Linux installation](docs/install.gif).
+
+![Mouse tracking and click-to-blink in the terminal](preview.gif)
+
+[All 43 themes](docs/GALLERY.md) · [ASCII](docs/detail.png) · [HD](docs/hd-large.png) · [Measurements](docs/VALIDATION.md)
 
 ## Eye Layout
 
@@ -192,16 +192,17 @@ Run `spying-eye uninstall` and open a fresh terminal to restore normal Fastfetch
 
 ## Compatibility and troubleshooting
 
-- **Fedora x64** was exercised with Bash, Fish, Fastfetch and tmux. CachyOS, Zorin OS, Zsh and Windows desktop interaction still need direct testing. Try the Python bundle if the Linux binary requires newer system libraries.
+- **Fedora x64** was exercised with Bash, Fish, Zsh, Fastfetch and tmux. CachyOS, Zorin OS and Windows desktop interaction still need direct testing. Try the Python bundle if the Linux binary requires newer system libraries.
+- **Certificate errors on Fedora** can affect older native builds. If your trust store is in `/etc/pki/tls/certs`, try `SSL_CERT_DIR=/etc/pki/tls/certs spying-eye update`. Keep certificate verification enabled.
 - **No movement?** Use a true-color terminal with mouse reporting, move inside the upper pane and check tracking in Animation. Use `spying-eye doctor` to check for tmux and Fastfetch. Without Fastfetch, a small OS summary is available in the live view.
 - **Missing details?** Enlarge the terminal. Try at least 80 columns for the default view or 160 columns and 25 rows for a large standalone preview. Adjust cell aspect for your font.
 - **Wrong command?** Check `type fastfetch` or `Get-Command fastfetch`. A later alias, disabled profile or absolute path can bypass a shell function. Setup stops if its managed block has been edited.
-- **Performance** on the tested Fedora host averaged 0.196 ms to draw a centered Observer frame. The short active test used 1.2% of one logical CPU. Idle animations have a measurable cost. See the [full test conditions](docs/VALIDATION.md).
+- **High CPU usage?** Lower the FPS limit, use ASCII or enable reduced motion. See the [benchmark and test matrix](docs/VALIDATION.md).
 
-## Contributing
+## Contributing and security
 
-Start with the [theme guide](docs/GALLERY.md#adding-a-theme) and [validation commands](docs/VALIDATION.md). Include small and large renders, interaction checks and a note on terminal and font. Keep the runtime dependency-free. Contribute original artwork and code, and leave private reference images out of Git and build inputs.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for development checks and [SECURITY.md](SECURITY.md) for private reporting and safe upgrades.
 
 ## Rights and distribution
 
-The repository does not specify a software license. Public availability alone does not grant a general license to redistribute the software. Character names and visual motifs belong to their respective owners. Animation timing, cursor tracking and audio reactions are original interpretations. The supplied reference images are excluded. No third-party character license or endorsement has been established. Review rights before redistribution or promotion. See [GitHub’s licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) and the [US Copyright Office’s derivative works guidance](https://www.copyright.gov/circs/circ14.pdf).
+The [MIT license](LICENSE) covers original project code only. Third-party character names and designs, artwork, logos, media and dependencies are excluded. See [third-party notices](THIRD_PARTY_NOTICES.md) and [open licensing questions](docs/LICENSING.md). Character studies are unofficial. No permission to redistribute those designs has been established.

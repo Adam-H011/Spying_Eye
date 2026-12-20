@@ -11,3 +11,11 @@ spying-eye-references/
 spying-eye-references.zip
 *.egg-info/
 .ruff_cache/
+# Local credentials and signing material
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+!/spying-eye.spec

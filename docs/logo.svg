@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Spying Eye</title><rect width="256" height="256" fill="#081324" rx="56"/><defs>
+<linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7fff2"/><stop offset=".55" stop-color="#36d7ff"/><stop offset="1" stop-color="#8372ff"/></linearGradient>
+</defs>
+<g fill="url(#ice)" fill-rule="evenodd">
+<path d="M12 128 56 84H76L97 63H159L180 84H200L244 128 200 172H180L159 193H97L76 172H56ZM39 128 64 103H83L104 82H152L173 103H192L217 128 192 153H173L152 174H104L83 153H64Z"/>
+<path d="M92 108 108 92H148L164 108V148L148 164H108L92 148Z"/>
+</g>
+<path d="M110 112 126 128 110 144M132 144H148" stroke="#050f1e" stroke-width="8" fill="none"/>
+<path fill="#f0ffff" d="M139 98H153V112H139Z"/></svg>

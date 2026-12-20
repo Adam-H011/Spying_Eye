@@ -14,8 +14,10 @@ jobs:
             asset: Spying-Eye-Windows-x64.exe
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - run: python tools/release.py pin
@@ -31,15 +33,15 @@ jobs:
       - run: python -m unittest -v
       - run: python -m spying_eye.bundle
       - run: python dist/spying-eye.pyz themes
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'Linux'
         with:
           name: spying-eye-python
           path: dist/spying-eye.pyz
       - if: runner.os == 'Windows'
-        run: python -m pip install PyAudioWPatch
+        run: python -m pip install PyAudioWPatch==0.2.12.9
       - run: python -m pip install pyinstaller==6.16.0
-      - run: python -m PyInstaller --onefile --console --name Spying-Eye eye.py
+      - run: python -m PyInstaller spying-eye.spec
       - name: Check executable and saved color
         shell: bash
         run: |
@@ -47,9 +49,16 @@ jobs:
           "dist/${{ matrix.asset }}" --color crimson --export
           "dist/${{ matrix.asset }}" --theme david --hd --export
           "dist/${{ matrix.asset }}" --theme kokushibo --layout six --hd --export
+          "dist/${{ matrix.asset }}" --notices > notices.txt
+          grep -q "Third-party notices" notices.txt
+          python tools/check_package.py "dist/${{ matrix.asset }}"
           "dist/${{ matrix.asset }}" --help
           test "$("dist/${{ matrix.asset }}" --version | tr -d '\r')" = "$(python dist/spying-eye.pyz --version | tr -d '\r')"
-      - uses: actions/upload-artifact@v6
+      - name: Verify native installation, PowerShell hook and removal
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tools/check_windows.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
@@ -60,19 +69,20 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: assets
           merge-multiple: true
+          pattern: "*[Ee]ye*"
       - run: python3 tools/release.py pin
         env:
           UPDATE_RSA_MODULUS: ${{ vars.UPDATE_RSA_MODULUS }}
       - run: python3 tools/release.py sign
         env:
           UPDATE_RSA_PRIVATE_KEY: ${{ secrets.UPDATE_RSA_PRIVATE_KEY }}
-      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes assets/*
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --notes-file docs/RELEASE.md assets/*
         env:
           GH_TOKEN: ${{ github.token }}

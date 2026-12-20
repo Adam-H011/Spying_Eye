@@ -1,6 +1,6 @@
 # Release validation · 2.5.1 candidate
 
-These results are from an unpublished checkout on Fedora 45 x86-64. The last published artifacts tested were **2.5.0**.
+These results cover Fedora 45 x86-64 and private GitHub Actions runs on Ubuntu 22.04 and Windows Server 2025. The last published artifacts tested were **2.5.0**.
 
 ## Compatibility and distribution
 
@@ -8,14 +8,16 @@ These results are from an unpublished checkout on Fedora 45 x86-64. The last pub
 | --- | --- | --- |
 | Candidate | 60 tests passed with Python 3.11 and 3.15. Local Linux and Python packages report 2.5.1. A locally built wheel produced a portable zip app. | Python 3.9 is the source target and was not run. |
 | Live terminal | 43 dual HD themes exercised through pseudo-terminals with motion, click, resize and terminal restoration. Settings, six-eye preview and typing under tmux were exercised separately. | Font rendering and desktop pointer routing vary. |
-| Shell hooks | Temporary Bash, Fish and Zsh profiles passed syntax, invocation, layout change and removal. PowerShell 7 on Linux ran a generated hook and the bootstrap against local signed 2.5.0 files. Corrupted data was rejected. | The PowerShell test used the Python fallback and simulated download responses. No native Windows install, executable locking, desktop or WASAPI test. |
-| Published release | GitHub [2.5.0 CI](https://github.com/Adam-H011/Spying_Eye/actions/runs/50069719603) passed on Ubuntu and Windows. The public tag, signed checksum list, all three file hashes and public installer files were checked. | The updated workflow and Windows candidate must still run in CI. |
+| Shell hooks | Temporary Bash, Fish and Zsh profiles passed syntax, invocation, layout change and removal. PowerShell 7 on Linux ran a generated hook and the bootstrap against local signed 2.5.0 files. Corrupted data was rejected. | The PowerShell test used the Python fallback and simulated download responses. Native installation was checked separately. Executable locking, desktop and WASAPI behavior remain untested. |
+| Published release | GitHub [2.5.0 CI](https://github.com/Adam-H011/Spying_Eye/actions/runs/50069719603) passed on Ubuntu and Windows. The public tag, signed checksum list, all three file hashes and public installer files were checked. | The production tag workflow has not run for 2.5.1. |
 | Upgrades | Published Linux and Python installations upgraded from 2.4.0 to 2.5.0 and rolled back offline. Settings and profiles matched. The older Linux build needed Fedora’s trust directory. The rebuilt local candidate queried GitHub without custom certificate variables. | No official 2.5.1 release or production signature exists. |
 | Other distributions | No additional desktop distribution was available. Podman user namespace creation was denied. | CachyOS, Zorin OS, other Linux distributions and non-x64 hardware remain untested. |
 
 ### Windows build verification
 
-The package filter was exercised against the published 2.5.0 Windows inventory. It identified 45 Microsoft runtime and API-set DLLs out of 49 DLLs. The archive check rejected that older package as expected. The new PowerShell smoke test passed parsing on Linux. Native 2.5.1 build, package inspection and PowerShell lifecycle checks are pending on the Windows runner.
+Private build 50620486535 passed 60 tests on Ubuntu and 57 on Windows. Windows skipped the Bash bootstrap, Linux audio backend and Linux signing test. The native Windows executable passed package inspection, version comparison, theme count, HD export, PowerShell installation, command invocation, reinstall, settings preservation and uninstall. The runner had the Visual C++ runtime available. A clean Windows 11 desktop was not tested.
+
+Cross-platform comparison found CRLF instead of LF in the Windows notices. Their text matched. The repository now specifies LF for packaged notices so both platforms can verify the same bytes.
 
 ### Six-eye HD and Pulse
 
